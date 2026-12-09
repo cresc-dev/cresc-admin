@@ -6,6 +6,7 @@ import { rootRouterPath, router } from '@/router';
 import { api } from '@/services/api';
 import { getUserEmail } from '@/services/auth';
 import { useLocalStorageCooldown } from '@/utils/hooks';
+import { notifyError } from '@/utils/notify-error';
 import { useTurnstile } from '@/utils/turnstile';
 
 /**
@@ -42,8 +43,10 @@ export function useResendActivationEmail({
       startCooldown();
       message.info(sentMessage);
     },
-    onError: () => {
-      message.error(failedMessage);
+    // Shows its own fixed copy, so skip the global fallback toast.
+    meta: { silentError: true },
+    onError: (error) => {
+      notifyError(error, failedMessage);
     },
   });
 

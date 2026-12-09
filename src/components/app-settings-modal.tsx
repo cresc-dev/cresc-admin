@@ -15,6 +15,7 @@ import { useTranslation } from 'react-i18next';
 import { rootRouterPath, router } from '@/router';
 import { api } from '@/services/api';
 import { useDeleteApp, useUpdateApp } from '@/services/mutations';
+import { notifyError } from '@/utils/notify-error';
 import { useModalWidth } from '@/utils/responsive';
 
 export interface AppSettingsTarget {
@@ -61,7 +62,7 @@ export function useAppSettingsModal() {
             },
           });
         } catch (error) {
-          message.error((error as Error).message);
+          notifyError(error);
           return Promise.reject(error);
         }
         message.success(t('app_settings_modal.updated'));

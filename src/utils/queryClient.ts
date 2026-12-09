@@ -1,16 +1,5 @@
 import { MutationCache, QueryClient } from '@tanstack/react-query';
-import { message } from 'antd';
-
-/** Fallback toast for failed mutations: errors the request layer did not already surface get one toast here. */
-const notifyMutationError = (error: unknown) => {
-  if ((error as { handled?: boolean } | null)?.handled) {
-    return;
-  }
-  const text = error instanceof Error ? error.message : String(error);
-  if (text) {
-    message.error(text);
-  }
-};
+import { notifyError } from './notify-error';
 
 export const queryClient = new QueryClient({
   mutationCache: new MutationCache({
@@ -19,7 +8,8 @@ export const queryClient = new QueryClient({
       if (mutation.meta?.silentError) {
         return;
       }
-      notifyMutationError(error);
+      // Fallback toast for failed mutations the request layer did not surface.
+      notifyError(error);
     },
   }),
   defaultOptions: {

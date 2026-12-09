@@ -1,9 +1,10 @@
-import { Button, Form, Input, message } from 'antd';
+import { Button, Form, Input } from 'antd';
 import { md5 } from 'hash-wasm';
 import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { useLocation } from 'react-router-dom';
 import { api } from '@/services/api';
+import { notifyError } from '@/utils/notify-error';
 import {
   confirmPasswordRule,
   passwordFormatRule,
@@ -27,8 +28,10 @@ export default function SetPassword() {
           router.navigate(rootRouterPath.resetPassword('3'));
         } catch (e) {
           console.log(e);
-          message.error(
-            (e as Error).message ?? t('reset_password.network_error'),
+          notifyError(
+            e instanceof Error && e.message
+              ? e
+              : t('reset_password.network_error'),
           );
         }
         setLoading(false);

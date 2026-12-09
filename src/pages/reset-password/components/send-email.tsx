@@ -3,6 +3,7 @@ import { Button, Form, Input, message, Result } from 'antd';
 import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { api } from '@/services/api';
+import { notifyError } from '@/utils/notify-error';
 import { useTurnstile } from '@/utils/turnstile';
 
 export default function SendEmail() {
@@ -16,8 +17,10 @@ export default function SendEmail() {
     onSuccess: () => {
       message.info(t('reset_password.send_success'));
     },
-    onError: () => {
-      message.error(t('reset_password.send_failed'));
+    // Shows its own fixed copy, so skip the global fallback toast.
+    meta: { silentError: true },
+    onError: (error) => {
+      notifyError(error, t('reset_password.send_failed'));
     },
   });
 

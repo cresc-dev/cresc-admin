@@ -24,6 +24,7 @@ import {
   Space,
   Spin,
   Table,
+  Tag,
   Typography,
 } from 'antd';
 import type { ColumnsType } from 'antd/es/table';
@@ -34,6 +35,7 @@ import { UserDetailDrawer } from '@/components/user-detail-drawer';
 import JsonEditor from '@/pages/manage/components/json-editor';
 import { adminApi } from '@/services/admin-api';
 import { formatDateTime } from '@/utils/format';
+import { patchSearchParams } from '@/utils/helper';
 import { adminKeys } from '@/utils/query-keys';
 import { useModalWidth } from '@/utils/responsive';
 import {
@@ -69,6 +71,7 @@ export const Component = () => {
   });
   const {
     searchParams,
+    setSearchParams,
     isMobile,
     page: currentPage,
     pageSize,
@@ -101,10 +104,12 @@ export const Component = () => {
 
   const statusFilter = parseUserStatusFilter(searchParams.get('status'));
   const tierFilter = parseTierFilter(searchParams.get('tier'));
+  const domainFilter = searchParams.get('domain') || undefined;
 
   const { data, isLoading, isPlaceholderData } = useQuery({
     queryKey: [
       ...adminKeys.users(searchQuery),
+      domainFilter,
       statusFilter,
       tierFilter,
       orderBy,
@@ -115,6 +120,7 @@ export const Component = () => {
     queryFn: () =>
       adminApi.searchUsers({
         search: searchQuery || undefined,
+        domain: domainFilter,
         status: statusFilter,
         tier: tierFilter,
         orderBy,
@@ -435,6 +441,20 @@ export const Component = () => {
             </div>
           </div>
           <Space wrap>
+            {domainFilter && (
+              <Tag
+                closable
+                color="processing"
+                onClose={() =>
+                  patchSearchParams(setSearchParams, {
+                    domain: undefined,
+                    page: '1',
+                  })
+                }
+              >
+                {t('admin_users.domain_filter', { domain: domainFilter })}
+              </Tag>
+            )}
             {statusFilter === 'dormant' && (
               <Button
                 danger

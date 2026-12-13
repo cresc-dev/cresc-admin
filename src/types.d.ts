@@ -84,6 +84,24 @@ interface AdminUser {
   createdAt?: string;
 }
 
+interface AdminEmailDomain {
+  domain: string;
+  users: number;
+  normal: number;
+  unverified: number;
+  dormant: number;
+  suspended: number;
+  paid: number;
+  lastSignupAt: string | null;
+  blocked: boolean;
+  blockedAt: string | null;
+  /** manual / domain-threshold; absent on early records */
+  blockReason?: string;
+  blockTrigger?: string;
+  /** A mailbox provider or one of our own domains; cannot be blocked */
+  protected: boolean;
+}
+
 interface AdminApp {
   id: number;
   userId: number | null;

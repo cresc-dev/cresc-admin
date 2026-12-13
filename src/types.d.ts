@@ -20,13 +20,7 @@ declare module '*.css';
 type Style = Record<string, import('react').CSSProperties>;
 
 type Tier =
-  | 'free'
-  | 'standard'
-  | 'premium'
-  | 'pro'
-  | 'max'
-  | 'ultra'
-  | 'custom';
+  'free' | 'standard' | 'premium' | 'pro' | 'max' | 'ultra' | 'custom';
 
 interface Quota {
   base?: Exclude<Tier, 'custom'>;

@@ -18,9 +18,7 @@ export type WriteOperationDay = {
 // bucket summary (Cloud Monitoring for GCS, GetBucketStat for OSS). Each
 // section is available on its own.
 export type StorageUsageError =
-  | 'not_configured'
-  | 'access_denied'
-  | 'unavailable';
+  'not_configured' | 'access_denied' | 'unavailable';
 
 export type StorageUsageTable = {
   name: string;

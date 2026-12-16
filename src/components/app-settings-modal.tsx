@@ -17,6 +17,7 @@ import { api } from '@/services/api';
 import { useDeleteApp, useUpdateApp } from '@/services/mutations';
 import { notifyError } from '@/utils/notify-error';
 import { useModalWidth } from '@/utils/responsive';
+import { AppTransferSection } from './app-transfer-section';
 
 export interface AppSettingsTarget {
   id: number;
@@ -145,6 +146,10 @@ function AppSettingsModalContent({
             unCheckedChildren={t('app_settings_modal.paused')}
           />
         </Form.Item>
+        <AppTransferSection
+          appId={appId}
+          appName={app?.name ?? initialApp.name ?? ''}
+        />
         <Form.Item label={t('app_settings_modal.delete_app')} layout="vertical">
           <Button
             type="primary"

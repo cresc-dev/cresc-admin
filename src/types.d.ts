@@ -318,6 +318,24 @@ interface Workspace {
   account: { id: number; email: string; name: string };
 }
 
+interface AppTransferParty {
+  id: number;
+  name?: string;
+  email?: string;
+}
+
+/** A pending, unexpired app ownership transfer (GET /app-transfer/list) */
+interface AppTransfer {
+  id: number;
+  app: { id: number; name?: string; platform?: string };
+  from: AppTransferParty;
+  to: AppTransferParty;
+  /** addressed to the signed-in user personally */
+  incoming: boolean;
+  expiresAt: string;
+  createdAt: string;
+}
+
 interface CloudRunServiceStatus {
   name: string;
   kind: 'service' | 'job';

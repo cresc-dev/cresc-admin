@@ -23,6 +23,7 @@ import {
 import type { ColumnsType } from 'antd/es/table';
 import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
+import { AppTransfersCard } from '@/components/app-transfers-card';
 import {
   MEMBER_ROLE_DESC_KEY,
   MEMBER_ROLE_LABEL_KEY,
@@ -326,6 +327,8 @@ function MembersPage() {
             )}
           </Card>
         )}
+
+        <AppTransfersCard />
 
         <Card
           title={

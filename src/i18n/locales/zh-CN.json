@@ -1096,7 +1096,7 @@
     "incoming": "转入",
     "outgoing": "转出",
     "accept": "接受",
-    "accept_confirm": "将「{{app}}」接收到您自己的账户？它会占用您套餐的应用数额度。",
+    "accept_confirm": "将 {{from}} 的「{{app}}」接收到您自己的账户？它会占用您套餐的应用数额度，此后该应用的更新检查也计入您的每日额度。",
     "accept_success": "转让完成，应用已归入您的账户",
     "decline": "拒绝",
     "decline_confirm": "拒绝此转让？",

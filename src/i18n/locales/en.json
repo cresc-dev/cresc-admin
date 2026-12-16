@@ -1096,7 +1096,7 @@
     "incoming": "Incoming",
     "outgoing": "Outgoing",
     "accept": "Accept",
-    "accept_confirm": "Accept \"{{app}}\" into your own account? It counts against your plan's app limit.",
+    "accept_confirm": "Accept \"{{app}}\" from {{from}} into your own account? It counts against your plan's app limit, and the app's update checks count against your daily quota from now on.",
     "accept_success": "Transfer complete; the app is now in your account",
     "decline": "Decline",
     "decline_confirm": "Decline this transfer?",

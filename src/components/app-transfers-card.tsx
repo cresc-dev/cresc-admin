@@ -92,6 +92,7 @@ export function AppTransfersCard() {
             <Popconfirm
               title={t('app_transfer.accept_confirm', {
                 app: formatTransferApp(record.app),
+                from: formatTransferParty(record.from),
               })}
               onConfirm={() =>
                 accept

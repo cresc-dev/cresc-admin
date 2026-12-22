@@ -46,9 +46,8 @@ export default async function request<T extends Record<any, any>>(
   if (FEATURES.versionHealthMock) {
     // Dynamic import: versionHealthMock is always false in production builds,
     // so the mock data stays out of the main bundle.
-    const { getVersionHealthDevMock } = await import(
-      '@/services/version-health-dev-mock'
-    );
+    const { getVersionHealthDevMock } =
+      await import('@/services/version-health-dev-mock');
     const mock = getVersionHealthDevMock(method, path);
     if (mock !== null) {
       return mock as unknown as T;

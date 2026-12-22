@@ -19,8 +19,8 @@ mock.module('./auth', () => ({
   logout: mockLogout,
 }));
 
-let handleResponse: typeof import('./response')['handleResponse'];
-let RequestError: typeof import('./response')['RequestError'];
+let handleResponse: (typeof import('./response'))['handleResponse'];
+let RequestError: (typeof import('./response'))['RequestError'];
 
 beforeAll(async () => {
   ({ handleResponse, RequestError } = await import('./response'));

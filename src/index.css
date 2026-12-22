@@ -7,9 +7,9 @@
  * margin resets on component roots).
  */
 @layer theme, base, antd, components, utilities;
-@import "tailwindcss/theme.css" layer(theme);
+@import 'tailwindcss/theme.css' layer(theme);
 /* @import "tailwindcss/preflight.css" layer(base); */
-@import "tailwindcss/utilities.css" layer(utilities);
+@import 'tailwindcss/utilities.css' layer(utilities);
 
 /* Dark mode is driven by ThemeModeProvider toggling the .dark class on <html>
    (defaults to following the system preference). */

@@ -116,6 +116,7 @@ const Register = () => {
             autoComplete="email"
           />
         </Form.Item>
+        {captcha.widget && <Form.Item>{captcha.widget}</Form.Item>}
         <Form.Item
           name="agreed"
           valuePropName="checked"
@@ -139,7 +140,6 @@ const Register = () => {
             </a>
           </Checkbox>
         </Form.Item>
-        {captcha.widget && <Form.Item>{captcha.widget}</Form.Item>}
         <Form.Item style={style.submitRow}>
           <Button
             type="primary"

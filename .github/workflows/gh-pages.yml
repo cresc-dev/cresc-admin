@@ -29,6 +29,9 @@ jobs:
         run: bun run ci
 
       - name: Build
+        env:
+          # Public by design; the API redeems the tokens with turnstileSecret.
+          PUBLIC_TURNSTILE_SITE_KEY: 0x4AAAAAAFJyCK2V9ge-PeCK
         run: |
           bun run build:check
           cp CNAME dist/

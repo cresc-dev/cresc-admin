@@ -1,8 +1,9 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
 
-// Turnstile is off unless the build sets PUBLIC_TURNSTILE_SITE_KEY (the
-// cresc-admin auth widget is 0x4AAAAAAFJyCK2V9ge-PeCK). Turn it on only
-// together with TURNSTILE_SECRET on the API, which redeems each token.
+// Turnstile is off unless the build sets PUBLIC_TURNSTILE_SITE_KEY, which the
+// Pages workflow does for production. The API redeems tokens only while
+// turnstileSecret is set in the console's Dynamic Configuration; unset it
+// before removing the key here, or sign-up is refused.
 const TURNSTILE_SITE_KEY = process.env.PUBLIC_TURNSTILE_SITE_KEY || '';
 
 export type TurnstileAction = 'register' | 'resetpwd' | 'activate';

@@ -18,7 +18,7 @@ const Inactivated = () => {
       subTitle={t('inactivated.no_email')}
       extra={[
         captcha.widget && (
-          <div key="captcha" style={{ marginBottom: 16 }}>
+          <div key="captcha" style={{ width: 300, margin: '0 auto 16px' }}>
             {captcha.widget}
           </div>
         ),

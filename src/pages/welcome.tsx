@@ -26,7 +26,9 @@ const Welcome = () => {
       extra={
         <>
           {captcha.widget && (
-            <div style={{ marginBottom: 16 }}>{captcha.widget}</div>
+            <div style={{ width: 300, margin: '0 auto 16px' }}>
+              {captcha.widget}
+            </div>
           )}
           <Button
             type="primary"

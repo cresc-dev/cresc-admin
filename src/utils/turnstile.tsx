@@ -14,6 +14,7 @@ interface TurnstileApi {
     options: {
       sitekey: string;
       action: string;
+      size: 'flexible';
       callback: (token: string) => void;
       'expired-callback': () => void;
       'error-callback': () => void;
@@ -71,6 +72,8 @@ export function useTurnstile(action: TurnstileAction) {
         widgetId.current = turnstile.render(containerRef.current, {
           sitekey: TURNSTILE_SITE_KEY,
           action,
+          // Fills the container, so it lines up with the form's fields.
+          size: 'flexible',
           callback: setToken,
           'expired-callback': () => setToken(undefined),
           'error-callback': () => setToken(undefined),
@@ -92,10 +95,7 @@ export function useTurnstile(action: TurnstileAction) {
   }, []);
 
   const widget = TURNSTILE_SITE_KEY ? (
-    <div
-      ref={containerRef}
-      style={{ display: 'flex', justifyContent: 'center', minHeight: 65 }}
-    />
+    <div ref={containerRef} style={{ width: '100%', minHeight: 65 }} />
   ) : null;
 
   return { token, reset, widget, ready: !TURNSTILE_SITE_KEY || !!token };

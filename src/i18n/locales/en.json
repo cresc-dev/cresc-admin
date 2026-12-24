@@ -32,9 +32,9 @@
     "title": "Create your Cresc workspace",
     "slogan": "Ship OTA updates, manage releases, and invite your team from one clean dashboard.",
     "badge_no_card": "No credit card",
-    "badge_activation": "Activation email included",
+    "badge_activation": "No activation step",
     "badge_ready": "Ready in minutes",
-    "tip_card": "Enter your email and we will send an activation link. Follow it to set a password and start using your account.",
+    "tip_card": "We email you a 6-digit code to confirm your address. Your account is ready as soon as you submit this form.",
     "username": "Username",
     "username_required": "Please enter a username",
     "username_min": "Use at least 2 characters",
@@ -57,17 +57,14 @@
     "agreement_link": "User Service Agreement and Privacy Policy",
     "create_button": "Create account",
     "has_account": "Already have an account?",
-    "login_link": "Log in"
-  },
-  "welcome": {
-    "email_sent": "Activation email sent. Please check your inbox.",
-    "send_failed": "Failed to send activation email.",
-    "thanks": "Thanks for choosing Cresc hot updates for React Native.",
-    "email_sent_to": "We have sent an activation email to your address.",
-    "click_link": "Click the activation link in the email to activate your account.",
-    "no_email": "Didn't receive the activation email?",
-    "resend_countdown": "Resend email in {{seconds}}s",
-    "resend_button": "Resend email"
+    "login_link": "Log in",
+    "email_code": "Email code",
+    "email_code_placeholder": "6-digit code",
+    "email_code_invalid": "Enter the 6-digit code from the email",
+    "email_code_button": "Get code",
+    "email_code_countdown": "Resend in {{seconds}}s",
+    "email_code_sent": "Code sent. Check your inbox, and the spam folder too.",
+    "success": "Welcome to Cresc! Your account is ready."
   },
   "activate": {
     "activating": "Activating your account...",

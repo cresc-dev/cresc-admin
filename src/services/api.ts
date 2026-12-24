@@ -208,10 +208,16 @@ export const api = {
     request('post', '/user/resetpwd/sendmail', params),
   register: (params: {
     email: string;
+    emailCode: string;
+    pwd: string;
     name: string;
     timezone: string;
-    captchaToken?: string;
-  }) => request('post', '/user/register', params, { suppressErrorToast: true }),
+  }) =>
+    request<{ token: string }>('post', '/user/register', params, {
+      suppressErrorToast: true,
+    }),
+  sendRegisterEmailCode: (params: { email: string; captchaToken?: string }) =>
+    request('post', '/user/register/email-code', params),
   resetPwd: (params: { token: string; newPwd: string }) =>
     request('post', '/user/resetpwd/reset', params),
   requestEmailChange: (params: { newEmail: string; pwd: string }) =>

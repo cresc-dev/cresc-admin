@@ -1,6 +1,7 @@
 /* eslint-disable @typescript-eslint/naming-convention */
 import { message } from 'antd';
 import { md5 } from 'hash-wasm';
+import i18n from '@/i18n';
 import { rootRouterPath, router } from '@/router';
 import { api } from '@/services/api';
 import { RequestError } from '@/services/response';
@@ -39,6 +40,14 @@ export function completeLogin(
   }
   message.success('Successfully logged in');
   router.navigate(resolveLoginRedirect(loginFrom));
+}
+
+/** Registering signs the user in: the returned session is used as it is. */
+export function startRegisteredSession(token: string) {
+  clearWorkspace();
+  setToken(token);
+  message.success(i18n.t('register.success'));
+  router.navigate(rootRouterPath.home);
 }
 
 export async function login(email: string, password: string) {

@@ -21,7 +21,6 @@ export const rootRouterPath = {
   inactivated: '/inactivated',
   login: '/login',
   oauthCallback: '/oauth-callback',
-  welcome: '/welcome',
   register: '/register',
   auditLogs: '/audit-logs',
   realtimeMetrics: '/realtime-metrics',
@@ -81,8 +80,9 @@ export const router = createHashRouter([
         lazy: () => import('./pages/apps'),
       },
       {
+        // Consoles opened before sign-up needed a code still land here after registering
         path: 'welcome',
-        lazy: () => import('./pages/welcome'),
+        loader: () => redirect(rootRouterPath.inactivated),
       },
       {
         path: 'reset-password/:step',

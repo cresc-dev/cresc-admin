@@ -205,6 +205,9 @@ export function getSelectedKeys(pathname: string) {
   if (pathname === rootRouterPath.adminEmailDomains) {
     return ['admin-email-domains'];
   }
+  if (pathname === rootRouterPath.adminDeletionRecords) {
+    return ['admin-deletion-records'];
+  }
   if (pathname === rootRouterPath.adminApps) {
     return ['admin-apps'];
   }

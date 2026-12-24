@@ -215,6 +215,18 @@ export const adminApi = {
       query ? `/admin/users?${query}` : '/admin/users',
     );
   },
+  /** Deleted accounts and apps by email, user ID, app ID or appKey; latest without a search */
+  listDeletionRecords: (search: string) =>
+    request<{
+      accounts: DeletedAccountRecord[];
+      apps: DeletedAppRecord[];
+      limit: number;
+    }>(
+      'get',
+      search
+        ? `/admin/deletion-records?${new URLSearchParams({ search })}`
+        : '/admin/deletion-records',
+    ),
   listEmailDomains: (params: {
     search?: string;
     blocked?: 'true' | 'false';

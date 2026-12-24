@@ -171,6 +171,14 @@ export default function TopNavigation({
                       ),
                     },
                     {
+                      key: 'admin-deletion-records',
+                      label: (
+                        <Link to={rootRouterPath.adminDeletionRecords}>
+                          {t('nav.deletion_records')}
+                        </Link>
+                      ),
+                    },
+                    {
                       key: 'admin-email-domains',
                       label: (
                         <Link to={rootRouterPath.adminEmailDomains}>

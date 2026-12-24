@@ -78,6 +78,41 @@ interface AdminUser {
   createdAt?: string;
 }
 
+/** A deleted account (GET /admin/deletion-records), kept for one year */
+interface DeletedAccountRecord {
+  id: number;
+  userId: number;
+  email: string;
+  name: string;
+  status: string | null;
+  tier: string;
+  tierExpiresAt: string | null;
+  accountCreatedAt: string | null;
+  reason: 'admin' | 'unverified';
+  /** the administrator, when one deleted the account */
+  deletedBy: string | null;
+  deletedAt: string;
+}
+
+/** A deleted app (GET /admin/deletion-records), kept for one year */
+interface DeletedAppRecord {
+  id: number;
+  appId: number;
+  userId: number;
+  ownerEmail: string | null;
+  appKey: string | null;
+  name: string;
+  platform: string;
+  status: string | null;
+  appCreatedAt: string | null;
+  packageCount: number;
+  versionCount: number;
+  reason: 'admin' | 'unverified' | 'app';
+  deletedAt: string;
+  /** an app with this appKey exists again */
+  restored: boolean;
+}
+
 interface AdminEmailDomain {
   domain: string;
   users: number;

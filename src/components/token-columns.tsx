@@ -3,6 +3,7 @@ import { Button, Popconfirm, Space, Tag, Tooltip } from 'antd';
 import type { ColumnType } from 'antd/es/table';
 import dayjs from 'dayjs';
 import type { ReactNode } from 'react';
+import { StatusText } from '@/components/status-text';
 import { DATE_TIME_FORMAT, formatDateTime } from '@/utils/format';
 
 /** Fields shared by API keys and MCP connections; the common columns rely on these only */
@@ -71,9 +72,11 @@ export function getTokenColumns<T extends TokenRow>({
       <Space wrap size={[4, 8]}>
         {icon}
         {value}
-        {record.isRevoked && <Tag color="red">{texts.revoked}</Tag>}
+        {record.isRevoked && (
+          <StatusText tone="neutral">{texts.revoked}</StatusText>
+        )}
         {record.isExpired && !record.isRevoked && (
-          <Tag color="orange">{texts.expired}</Tag>
+          <StatusText tone="warning">{texts.expired}</StatusText>
         )}
       </Space>
     ),
@@ -100,7 +103,7 @@ export function getTokenColumns<T extends TokenRow>({
         <Tooltip
           title={appIds.map((id) => appNameById.get(id) ?? `#${id}`).join(', ')}
         >
-          <Tag color="blue">{texts.nApps(appIds.length)}</Tag>
+          <Tag>{texts.nApps(appIds.length)}</Tag>
         </Tooltip>
       ) : (
         <Tag color={allAppsTagColor}>{texts.allApps}</Tag>

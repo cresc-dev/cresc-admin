@@ -1,5 +1,12 @@
 import { DownOutlined, SearchOutlined } from '@ant-design/icons';
-import { Checkbox, Dropdown, Input, Layout, type MenuProps, Tabs } from 'antd';
+import {
+  Checkbox,
+  Dropdown,
+  Input,
+  type MenuProps,
+  Segmented,
+  Tabs,
+} from 'antd';
 import { type Dispatch, type SetStateAction, useMemo, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { useParams } from 'react-router-dom';
@@ -69,7 +76,7 @@ const PackageFilterControl = ({
     packageIds.length > 0 && selectedVisibleCount === packageIds.length;
 
   return (
-    <span className="inline-flex items-center gap-2">
+    <span className="inline-flex items-center gap-1.5">
       <Checkbox
         aria-label={`Select all ${filterLabel}`}
         checked={allVisibleSelected}
@@ -85,11 +92,11 @@ const PackageFilterControl = ({
       />
       <Dropdown menu={{ items }} trigger={['hover']}>
         <button
-          className="inline-flex h-10 cursor-pointer items-center gap-1 border-0 border-b-2 border-solid border-blue-500 bg-transparent px-1 text-sm font-medium text-blue-600"
+          className="inline-flex h-7 cursor-pointer items-center gap-1 rounded-md border-0 bg-transparent px-1.5 text-text-secondary text-xs transition-colors hover:bg-slate-100 hover:text-text"
           type="button"
         >
           <span>{filterLabel}</span>
-          <DownOutlined className="text-xs" />
+          <DownOutlined className="text-[10px]" />
         </button>
       </Dropdown>
     </span>
@@ -103,6 +110,7 @@ const ManageDashBoard = () => {
     useManageContext();
   const [packageFilter, setPackageFilter] = useState<PackageFilter>('all');
   const [packageSearch, setPackageSearch] = useState('');
+  const [mobileTab, setMobileTab] = useState('versions');
   const [selectedAllPackageIds, setSelectedAllPackageIds] = useState<number[]>(
     [],
   );
@@ -142,18 +150,16 @@ const ManageDashBoard = () => {
   const packageSearchInput = (
     <Input
       allowClear
-      variant="borderless"
-      prefix={<SearchOutlined className="text-gray-400" />}
+      prefix={<SearchOutlined className="text-text-tertiary" />}
       placeholder={t('manage.search')}
       value={packageSearch}
       onChange={({ target }) => setPackageSearch(target.value)}
-      className="rounded bg-gray-100 px-2 text-sm leading-8"
-      style={{ width: 100 }}
+      className="min-w-0 flex-1"
     />
   );
   const packageList = (
     <>
-      <div className="mb-2 flex items-center">
+      <div className="flex items-center px-4 pt-3 pb-1">
         <PackageFilterControl
           filter={packageFilter}
           setFilter={changePackageFilter}
@@ -175,20 +181,36 @@ const ManageDashBoard = () => {
   if (isMobile) {
     return (
       <Tabs
-        defaultActiveKey="versions"
-        size="small"
+        activeKey={mobileTab}
+        // The app-level tabs above are underlined; a segmented control keeps this from reading as a second row of tabs
+        renderTabBar={() => (
+          <Segmented
+            block
+            className="mb-3"
+            onChange={setMobileTab}
+            options={[
+              { value: 'versions', label: t('manage.tab_versions') },
+              { value: 'packages', label: t('manage.tab_packages') },
+            ]}
+            value={mobileTab}
+          />
+        )}
         items={[
           {
             key: 'versions',
             label: t('manage.tab_versions'),
-            children: <VersionTable />,
+            children: (
+              <div className="overflow-hidden rounded-xl border border-border-secondary bg-container">
+                <VersionTable />
+              </div>
+            ),
           },
           {
             key: 'packages',
             label: t('manage.tab_packages'),
             children: (
-              <div className="rounded-lg bg-container p-4">
-                <div className="flex items-center gap-2 mb-2">
+              <div className="overflow-hidden rounded-xl border border-border-secondary bg-container pb-2">
+                <div className="flex border-border-secondary border-b p-3">
                   {packageSearchInput}
                 </div>
                 {packageList}
@@ -201,23 +223,21 @@ const ManageDashBoard = () => {
   }
 
   return (
-    <Layout>
-      <Layout.Sider
-        theme="light"
-        className="p-4 pt-0 h-full rounded-lg"
-        width={220}
-        style={{ marginRight: 16, maxWidth: '100%' }}
-      >
-        <div className="flex shrink-0 items-center gap-2 py-4">
-          {t('manage.tab_packages')}
+    // Native packages and OTA versions are two ends of one job: one panel, split by a hairline
+    <div className="flex overflow-hidden rounded-xl border border-border-secondary bg-container">
+      <aside className="w-[248px] shrink-0 border-border-secondary border-r pb-2">
+        <div className="flex h-14 items-center gap-3 border-border-secondary border-b px-4">
+          <h2 className="m-0 shrink-0 font-medium text-sm">
+            {t('manage.tab_packages')}
+          </h2>
           {packageSearchInput}
         </div>
         {packageList}
-      </Layout.Sider>
-      <Layout.Content className="!p-0" style={{ minWidth: 0 }}>
+      </aside>
+      <div className="min-w-0 flex-1">
         <VersionTable />
-      </Layout.Content>
-    </Layout>
+      </div>
+    </div>
   );
 };
 
@@ -258,7 +278,6 @@ const Manage = () => {
         onSettingsClick={
           app && canManageApp ? () => openAppSettings(app) : undefined
         }
-        sectionLabel={t('manage.breadcrumb_apps')}
       />
       <ManageDashBoard />
     </ManageProvider>

@@ -1,10 +1,5 @@
-import {
-  AppstoreOutlined,
-  HeartOutlined,
-  LineChartOutlined,
-  SettingFilled,
-} from '@ant-design/icons';
-import { Breadcrumb, Button, Tag } from 'antd';
+import { SettingOutlined } from '@ant-design/icons';
+import { Button, Tag } from 'antd';
 import type { ReactNode } from 'react';
 import { useTranslation } from 'react-i18next';
 import { FEATURES } from '@/utils/features';
@@ -28,7 +23,6 @@ export function AppDetailHeader({
   onManagementClick,
   onMetricsClick,
   onSettingsClick,
-  sectionLabel,
   settingsDisabled,
 }: {
   activeView: 'management' | 'metrics' | 'health';
@@ -41,64 +35,49 @@ export function AppDetailHeader({
   onManagementClick?: () => void;
   onMetricsClick?: () => void;
   onSettingsClick?: () => void;
-  sectionLabel: string;
   settingsDisabled?: boolean;
 }) {
   const { t } = useTranslation();
   return (
-    <div className="mb-4 grid grid-cols-1 items-center gap-3 md:grid-cols-[minmax(0,1fr)_auto_minmax(0,1fr)]">
-      <div className="flex min-w-0 items-center justify-between gap-3 md:contents">
-        <Breadcrumb
-          className="min-w-0 md:col-start-1 md:row-start-1"
-          items={[
-            {
-              title: sectionLabel,
-            },
-            {
-              title: (
-                <span className="inline-flex max-w-full items-center gap-1">
-                  <PlatformIcon platform={app?.platform} className="mr-1" />
-                  <span className="max-w-[160px] truncate md:max-w-none">
-                    {app?.name || appNameFallback}
-                  </span>
-                  {app?.status === 'paused' && (
-                    <Tag className="ml-2">{t('app_detail_header.paused')}</Tag>
-                  )}
-                </span>
-              ),
-            },
-          ]}
-        />
-
-        <div className="flex shrink-0 justify-end md:col-start-3 md:row-start-1">
-          {onSettingsClick && (
-            <Button
-              className="shrink-0 !h-9 !px-3 !text-sm md:!h-10 md:!px-4 md:!text-base"
-              icon={<SettingFilled />}
-              disabled={settingsDisabled}
-              onClick={onSettingsClick}
-            >
-              {t('app_detail_header.app_settings')}
-            </Button>
+    <div className="mb-4">
+      <div className="flex min-h-9 items-center justify-between gap-3">
+        <div className="flex min-w-0 items-center gap-2.5">
+          <PlatformIcon
+            platform={app?.platform}
+            className="shrink-0 text-xl!"
+          />
+          <h1 className="m-0 truncate font-semibold text-text text-xl">
+            {app?.name || appNameFallback}
+          </h1>
+          {app?.status === 'paused' && (
+            <Tag className="m-0 shrink-0">{t('app_detail_header.paused')}</Tag>
           )}
         </div>
+        {onSettingsClick && (
+          <Button
+            className="shrink-0"
+            icon={<SettingOutlined />}
+            disabled={settingsDisabled}
+            onClick={onSettingsClick}
+          >
+            {t('app_detail_header.app_settings')}
+          </Button>
+        )}
       </div>
 
       <div
-        className="flex w-full justify-center gap-2 md:col-start-2 md:row-start-1 md:w-auto"
+        className="mt-3 flex gap-6 border-border-secondary border-b"
         role="tablist"
       >
         <AppDetailTab
           active={activeView === 'management'}
           disabled={managementDisabled}
-          icon={<AppstoreOutlined />}
           label={t('app_detail_header.tab_releases')}
           onClick={onManagementClick}
         />
         <AppDetailTab
           active={activeView === 'metrics'}
           disabled={metricsDisabled}
-          icon={<LineChartOutlined />}
           label={t('app_detail_header.tab_metrics')}
           onClick={onMetricsClick}
         />
@@ -106,7 +85,6 @@ export function AppDetailHeader({
           <AppDetailTab
             active={activeView === 'health'}
             disabled={healthDisabled}
-            icon={<HeartOutlined />}
             label={t('app_detail_header.tab_health')}
             onClick={onHealthClick}
           />
@@ -119,13 +97,11 @@ export function AppDetailHeader({
 function AppDetailTab({
   active,
   disabled,
-  icon,
   label,
   onClick,
 }: {
   active: boolean;
   disabled?: boolean;
-  icon: ReactNode;
   label: string;
   onClick?: () => void;
 }) {
@@ -133,22 +109,21 @@ function AppDetailTab({
     <button
       aria-selected={active}
       className={cn(
-        // Phones: icon above a one-line label so three tabs fit one row.
-        'flex min-h-12 min-w-0 flex-1 flex-col items-center justify-center gap-1 rounded-lg border border-slate-200 bg-container px-1 py-2 font-medium text-[13px] text-slate-700 shadow-sm sm:px-2 sm:text-sm transition-colors hover:border-blue-300 hover:text-blue-600 md:min-w-36 md:flex-none md:flex-row md:gap-2 md:px-6 md:py-3 md:text-base',
-        active
-          ? 'border-blue-600! bg-blue-600! text-white! shadow-none hover:border-blue-600! hover:bg-blue-600! hover:text-white!'
-          : undefined,
+        '-mb-px h-10 min-w-0 truncate border-0 border-b-2 bg-transparent px-0.5 text-sm transition-colors',
+        active ? 'border-primary font-medium' : 'border-transparent',
         disabled
-          ? 'cursor-not-allowed border-slate-200 bg-slate-50 text-slate-300 shadow-none hover:border-slate-200 hover:bg-slate-50 hover:text-slate-300'
-          : undefined,
+          ? 'cursor-not-allowed text-slate-300'
+          : cn(
+              'cursor-pointer hover:text-text',
+              active ? 'text-text' : 'text-text-secondary',
+            ),
       )}
       disabled={disabled}
       onClick={onClick}
       role="tab"
       type="button"
     >
-      {icon}
-      <span className="max-w-full truncate">{label}</span>
+      {label}
     </button>
   );
 }

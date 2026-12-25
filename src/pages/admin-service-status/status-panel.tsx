@@ -1,9 +1,10 @@
 import { keepPreviousData, useQuery } from '@tanstack/react-query';
-import { Card, Empty, Spin, Table, Tag, Typography } from 'antd';
+import { Alert, Card, Empty, Spin, Table, Tag, Typography } from 'antd';
 import type { ColumnsType } from 'antd/es/table';
 import { useMemo, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { AsyncLine } from '@/components/lazy-chart';
+import { TablePanel } from '@/components/table-panel';
 import {
   api,
   type InternalApi5xxEvent,
@@ -51,7 +52,7 @@ function MetricLineCard({
   const { t } = useTranslation();
   const { isDark } = useThemeMode();
   return (
-    <Card title={title}>
+    <Card size="small" title={title}>
       {data.length > 0 ? (
         <AsyncLine
           {...buildTimeSeriesLineConfig({
@@ -267,39 +268,37 @@ export function ServiceStatusPanel({
   return (
     <>
       {error && (
-        <Card className="mb-4">
-          <Text type="danger">
-            {(error as Error).message ||
-              t('admin_service_status.request_failed')}
-          </Text>
-        </Card>
+        <Alert
+          className="mb-4"
+          type="error"
+          showIcon
+          title={
+            (error as Error).message || t('admin_service_status.request_failed')
+          }
+        />
       )}
 
       <Spin spinning={isFetching && !snapshot}>
-        <div className="mb-4 grid grid-cols-1 gap-4 md:grid-cols-2 xl:grid-cols-4">
+        <div className="mb-4 grid grid-cols-1 gap-4 rounded-xl border border-border-secondary bg-container p-4 md:grid-cols-2 xl:grid-cols-4">
           <StatCard
             detail={`5xx ${formatCount(totalErrors)} / ${formatPercent(totalErrors / totalRequests, 2)}`}
             detailType={totalErrors > 0 ? 'danger' : 'secondary'}
-            size="default"
             title={t('admin_service_status.api_requests')}
             value={formatCount(totalRequests)}
           />
           <StatCard
             detail={`p95 ${formatMs(estimatePercentile(apiDuration, snapshot?.config, 0.95))}`}
-            size="default"
             title={t('admin_service_status.api_latency')}
             value={formatMs(getAverageMs(apiDuration))}
           />
           <StatCard
             detail={`L1 ${formatCount(l1Hits)} / Redis ${formatCount(redisHits)} / Stale ${formatCount(staleHits)}`}
-            size="default"
             title={t('admin_service_status.cache_hit')}
             value={formatPercent(cacheHitRate, 2)}
           />
           <StatCard
             detail={`fallback ${formatCount(redisFallbacks)} / short ${formatCount(redisShortCircuits)} / open ${formatCount(redisCircuitOpens)}`}
             detailType={redisCircuitOpens > 0 ? 'warning' : 'secondary'}
-            size="default"
             title={t('admin_service_status.redis_degrade')}
             value={formatCount(redisFallbacks + redisShortCircuits)}
           />
@@ -326,7 +325,10 @@ export function ServiceStatusPanel({
 
         {children}
 
-        <Card className="mb-4" title={t('admin_service_status.top_api_paths')}>
+        <TablePanel
+          className="mb-4"
+          title={t('admin_service_status.top_api_paths')}
+        >
           <Table
             columns={getEndpointColumns(t)}
             dataSource={endpointRows.slice(0, 12)}
@@ -335,9 +337,9 @@ export function ServiceStatusPanel({
             scroll={{ x: 780 }}
             size="small"
           />
-        </Card>
+        </TablePanel>
 
-        <Card
+        <TablePanel
           className="mb-4"
           extra={
             api5xxEventsQuery.data ? (
@@ -361,7 +363,7 @@ export function ServiceStatusPanel({
           title={t('admin_service_status.events_5xx')}
         >
           {api5xxEventsQuery.error && (
-            <div className="mb-3">
+            <div className="px-4 pt-3">
               <Text type="danger">
                 {(api5xxEventsQuery.error as Error).message ||
                   t('admin_service_status.request_failed')}
@@ -393,7 +395,7 @@ export function ServiceStatusPanel({
             scroll={{ x: 1100 }}
             size="small"
           />
-        </Card>
+        </TablePanel>
       </Spin>
     </>
   );

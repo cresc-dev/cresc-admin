@@ -1,8 +1,4 @@
-import {
-  CloudServerOutlined,
-  RollbackOutlined,
-  UploadOutlined,
-} from '@ant-design/icons';
+import { RollbackOutlined, UploadOutlined } from '@ant-design/icons';
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import {
   Badge,
@@ -12,7 +8,6 @@ import {
   message,
   Modal,
   Select,
-  Space,
   Table,
   Tag,
   Typography,
@@ -81,13 +76,14 @@ const StatusCard = ({
   onRollback: (service: string) => void;
   t: (key: string) => string;
 }) => (
-  <Card size="small" className="h-full">
+  <div className="flex h-full flex-col">
     <div className="mb-2 flex items-center justify-between">
-      <Space>
-        <CloudServerOutlined />
-        <Text strong>{svc.name}</Text>
-        <Tag>{svc.kind === 'job' ? 'Job' : 'Service'}</Tag>
-      </Space>
+      <div className="min-w-0 truncate">
+        <span className="font-medium">{svc.name}</span>
+        <span className="ml-2 text-text-tertiary text-xs">
+          {svc.kind === 'job' ? 'Job' : 'Service'}
+        </span>
+      </div>
       <Badge
         status={
           svc.reconciling ? 'processing' : svc.ready ? 'success' : 'error'
@@ -104,7 +100,7 @@ const StatusCard = ({
     {svc.kind === 'service' && metrics && (
       <MetricsRow metrics={metrics} t={t} />
     )}
-    <Descriptions column={1} size="small" bordered>
+    <Descriptions column={1} size="small">
       <Descriptions.Item label={t('cloudrun.image')}>
         <code>{svc.image ?? '-'}</code>
       </Descriptions.Item>
@@ -122,9 +118,9 @@ const StatusCard = ({
       {svc.kind === 'service' && svc.traffic.length > 0 && (
         <Descriptions.Item label={t('cloudrun.traffic')}>
           {svc.traffic.map((tr) => (
-            <Tag key={`${tr.revision}-${tr.percent}`} color="blue">
+            <div key={`${tr.revision}-${tr.percent}`}>
               {tr.revision ?? (tr.latest ? 'LATEST' : '?')}: {tr.percent}%
-            </Tag>
+            </div>
           ))}
         </Descriptions.Item>
       )}
@@ -133,7 +129,7 @@ const StatusCard = ({
       </Descriptions.Item>
     </Descriptions>
     {svc.kind === 'service' && (
-      <div className="mt-3 text-right">
+      <div className="mt-auto pt-3">
         <Button
           size="small"
           icon={<RollbackOutlined />}
@@ -143,7 +139,7 @@ const StatusCard = ({
         </Button>
       </div>
     )}
-  </Card>
+  </div>
 );
 
 export const CloudRunPanel = () => {
@@ -224,25 +220,16 @@ export const CloudRunPanel = () => {
 
   return (
     <Card
-      className="mt-4"
-      title={
-        <Space>
-          <CloudServerOutlined />
-          {t('cloudrun.title')}
-        </Space>
-      }
+      className="mb-4"
+      title={t('cloudrun.title')}
       extra={
-        <Button
-          type="primary"
-          icon={<UploadOutlined />}
-          onClick={() => setDeployOpen(true)}
-        >
+        <Button icon={<UploadOutlined />} onClick={() => setDeployOpen(true)}>
           {t('cloudrun.deploy_version')}
         </Button>
       }
       loading={statusQuery.isLoading}
     >
-      <div className="grid gap-4 md:grid-cols-2 xl:grid-cols-3">
+      <div className="grid gap-x-10 gap-y-8 md:grid-cols-2 xl:grid-cols-3">
         {services.map((svc) => (
           <StatusCard
             key={svc.name}

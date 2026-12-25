@@ -9,7 +9,6 @@ const MainLayout = () => {
   const { user } = useUserInfo();
   const location = useLocation();
   const isMobile = useIsMobile();
-  const isLoginPage = location.pathname === '/login';
   const usesPublicChrome = [
     '/activate',
     '/change-email',
@@ -27,12 +26,10 @@ const MainLayout = () => {
 
   return (
     <Layout>
-      <Layout className={isLoginPage ? 'login-layout' : undefined}>
+      <Layout>
         <Layout.Header
-          className={isLoginPage ? 'login-layout-header' : undefined}
           style={{
             ...style.header,
-            ...(isLoginPage ? style.loginHeader : null),
             paddingInline: isMobile ? 12 : 24,
           }}
         >
@@ -41,11 +38,7 @@ const MainLayout = () => {
             showAuthenticatedChrome={showAuthenticatedChrome}
           />
         </Layout.Header>
-        <Layout.Content
-          id="main-body"
-          className={isLoginPage ? 'login-layout-body' : undefined}
-          style={style.body}
-        >
+        <Layout.Content id="main-body" style={style.body}>
           <div className="flex-1">
             <Outlet />
           </div>
@@ -61,7 +54,7 @@ export default MainLayout;
 const style: Style = {
   header: {
     background: 'var(--ant-color-bg-container)',
-    minHeight: 64,
+    minHeight: 56,
     height: 'auto',
     lineHeight: 'normal',
     display: 'flex',
@@ -69,10 +62,6 @@ const style: Style = {
     borderBottom: '1px solid var(--ant-color-border-secondary)',
     boxShadow: 'none',
     zIndex: 10,
-  },
-  loginHeader: {
-    background: 'transparent',
-    boxShadow: 'none',
   },
   body: {
     overflow: 'auto',

@@ -17,6 +17,10 @@
   .ant-table-cell {
     white-space: nowrap;
   }
+  .ant-table-pagination {
+    margin: 12px 0;
+    padding-inline: 16px;
+  }
   .ant-typography-edit {
     transition: opacity 0.3s;
     opacity: 0;

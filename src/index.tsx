@@ -1,6 +1,6 @@
 import '@ant-design/v5-patch-for-react-19';
 import { StyleProvider } from '@ant-design/cssinjs';
-import { ConfigProvider, theme as antdTheme } from 'antd';
+import { ConfigProvider } from 'antd';
 import enUS from 'antd/locale/en_US';
 import zhCN from 'antd/locale/zh_CN';
 import { createRoot } from 'react-dom/client';
@@ -11,10 +11,10 @@ import { switchLanguage } from './i18n/catalogs';
 // import { HTML5Backend } from "react-dnd-html5-backend";
 import './index.css';
 import { QueryClientProvider } from '@tanstack/react-query';
-import { useMemo } from 'react';
+import { type ReactNode, useLayoutEffect, useMemo } from 'react';
 import { useTranslation } from 'react-i18next';
 import { router } from './router';
-import { themeConfig } from './theme';
+import { componentDefaults, getThemeConfig } from './theme';
 import { queryClient } from './utils/queryClient';
 import { retireLegacyPwaState } from './utils/service-worker-retirement';
 import { ThemeModeProvider, useThemeMode } from './utils/theme-mode';
@@ -37,29 +37,52 @@ if (root) {
     .then(() => createRoot(root).render(<App />));
 }
 
-function ThemedApp() {
-  const { i18n } = useTranslation();
-  const { isDark } = useThemeMode();
-  const antdLocale = antdLocales[i18n.language] ?? enUS;
-  const theme = useMemo(
-    () => ({
-      ...themeConfig,
-      algorithm: isDark ? antdTheme.darkAlgorithm : antdTheme.defaultAlgorithm,
-    }),
-    [isDark],
-  );
-
+function AntdProvider({
+  children,
+  locale,
+  theme,
+}: {
+  children: ReactNode;
+  locale: typeof enUS;
+  theme: ReturnType<typeof getThemeConfig>;
+}) {
   return (
     // layer: antd styles go into @layer antd (below Tailwind utilities in the
     // order declared in index.css); otherwise cssinjs' unlayered styles would
     // override utility classes like mb-4
     <StyleProvider layer>
-      <ConfigProvider locale={antdLocale} theme={theme}>
-        <QueryClientProvider client={queryClient}>
-          <RouterProvider router={router} />
-        </QueryClientProvider>
+      <ConfigProvider locale={locale} theme={theme} {...componentDefaults}>
+        {children}
       </ConfigProvider>
     </StyleProvider>
+  );
+}
+
+function ThemedApp() {
+  const { i18n } = useTranslation();
+  const { isDark } = useThemeMode();
+  const antdLocale = antdLocales[i18n.language] ?? enUS;
+  const theme = useMemo(() => getThemeConfig(isDark), [isDark]);
+
+  // Static calls such as message and Modal.confirm render outside the app tree
+  // and miss the provider below; without this they fall back to antd's default
+  // theme (white dialogs in dark mode)
+  useLayoutEffect(() => {
+    ConfigProvider.config({
+      holderRender: (children) => (
+        <AntdProvider locale={antdLocale} theme={theme}>
+          {children}
+        </AntdProvider>
+      ),
+    });
+  }, [antdLocale, theme]);
+
+  return (
+    <AntdProvider locale={antdLocale} theme={theme}>
+      <QueryClientProvider client={queryClient}>
+        <RouterProvider router={router} />
+      </QueryClientProvider>
+    </AntdProvider>
   );
 }
 

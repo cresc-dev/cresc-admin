@@ -1,26 +1,16 @@
-import { Card, Skeleton } from 'antd';
+import { Skeleton } from 'antd';
+import { cn } from '@/utils/helper';
 
 export interface SkeletonProps {
   height?: number | string;
   className?: string;
 }
 
-/**
- * 图表数据加载中的骨架屏组件
- */
+/** Placeholder while a chart loads. Charts sit in panels, so it has no frame of its own. */
 export function ChartSkeleton({ height = 300, className }: SkeletonProps) {
   return (
-    <Card
-      className={className}
-      style={{
-        height: typeof height === 'number' ? `${height}px` : height,
-        display: 'flex',
-        flexDirection: 'column',
-        justifyContent: 'center',
-        alignItems: 'center',
-      }}
-    >
+    <div className={cn('flex items-center', className)} style={{ height }}>
       <Skeleton active paragraph={{ rows: 4 }} title={{ width: '30%' }} />
-    </Card>
+    </div>
   );
 }

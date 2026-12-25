@@ -1,9 +1,5 @@
 {
   "login": {
-    "eyebrow_story": "发布控制台",
-    "heading_story": "用更少的环节发布 React Native 更新。",
-    "description_story": "在一个为快速发版周期打造的工作区中，监控发布健康度、包漂移和 API 访问。",
-    "eyebrow_secure": "安全登录",
     "welcome_back": "欢迎回来",
     "identity_trust": "使用您团队已信任的身份登录。",
     "signing_in_google": "正在通过 Google 登录",
@@ -173,7 +169,6 @@
     "next_billing": "下次计费日期",
     "expiration_date": "服务到期时间",
     "not_available": "不可用",
-    "quota_details": "配额详情",
     "apps": "应用",
     "apps_note": "该账号下的总应用数",
     "ota_bundles": "OTA 包",
@@ -212,11 +207,9 @@
     "no_search_results": "没有匹配的应用",
     "no_apps": "暂无应用",
     "create_first": "创建第一个应用",
-    "active": "活跃",
     "paused": "已暂停",
     "app_key": "App Key",
-    "checks": "检查次数",
-    "open_manage": "打开应用管理"
+    "checks": "检查次数"
   },
   "api_tokens": {
     "create_success": "API Key 创建成功",
@@ -995,6 +988,7 @@
     "orders_count": "{{count}} 条链接"
   },
   "reset_password": {
+    "title": "重置密码",
     "step_email": "输入邮箱",
     "step_password": "设置新密码",
     "step_success": "完成",
@@ -1049,6 +1043,7 @@
     "custom_orders": "收款链接"
   },
   "app_drawer": {
+    "placement": "列表位置",
     "drag_to_sort": "拖动可调整置顶顺序",
     "pin_app": "置顶",
     "unpin_app": "取消置顶",
@@ -1154,7 +1149,6 @@
     "tab_versions": "OTA 版本",
     "tab_packages": "原生包",
     "loading_app": "加载应用",
-    "breadcrumb_apps": "应用",
     "search": "搜索"
   },
   "version_table": {
@@ -1217,6 +1211,7 @@
     "status_map_expired": "已过期"
   },
   "bind_package": {
+    "publish": "发布",
     "target_package": "目标原生包：",
     "ota_version": "OTA 版本：",
     "native_warning": "纯 JavaScript 依赖的变更通常是安全的。如果任何变更的依赖包含<strong>原生代码</strong>，OTA 更新可能导致功能问题甚至崩溃。请仔细审查，并在发布到生产环境前进行完整的二维码测试。",

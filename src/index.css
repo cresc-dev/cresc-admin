@@ -100,6 +100,13 @@ body {
   height: 100%;
 }
 
+/* Page container: one shared max width, centred, so content does not stretch on very wide screens. */
+.page-section {
+  width: 100%;
+  max-width: 1280px;
+  margin-inline: auto;
+}
+
 a {
   text-decoration: none;
 }
@@ -119,12 +126,6 @@ a:hover {
   padding: 24px;
 }
 
-@media (max-width: 767px) {
-  .ant-layout-content {
-    padding: 12px;
-  }
-}
-
 .ant-layout-header .ant-menu {
   border-bottom: 0;
 }
@@ -138,11 +139,6 @@ a:hover {
   height: 100%;
 }
 
-.body {
-  padding: 16px;
-  background: var(--ant-color-bg-container);
-}
-
 a.ant-typography .ant-typography {
   transition: color 0.3s;
 }
@@ -151,12 +147,58 @@ a.ant-typography:hover .ant-typography {
   color: var(--ant-color-primary-hover);
 }
 
+.rollout-field [data-updated] {
+  background-color: var(--ant-color-primary);
+  animation: rollout-reach 0.5s ease-out backwards;
+}
+
+@keyframes rollout-reach {
+  from {
+    background-color: var(--ant-color-border);
+    transform: scale(0.6);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .rollout-field [data-updated] {
+    animation: none;
+  }
+}
+
 [draggable] {
   cursor: default;
 }
 
-/* Analytics page: table headers larger and taller than the compact default. */
+@media (max-width: 768px) {
+  .ant-layout-content {
+    padding: 12px;
+  }
+}
+
 @layer components {
+  /* Tables sit flush in a panel: outer columns line up with the panel title, pagination keeps a margin. */
+  .table-panel .ant-table-cell:first-child:not(.ant-table-selection-column) {
+    padding-inline-start: 16px;
+  }
+
+  .table-panel .ant-table-cell:last-child {
+    padding-inline-end: 16px;
+  }
+
+  .table-panel .ant-table-pagination.ant-pagination {
+    margin: 0;
+    padding: 12px 16px;
+  }
+
+  .table-panel .ant-table-tbody > tr:last-child > td {
+    border-bottom: 0;
+  }
+
+  .table-panel .ant-table-wrapper:has(.ant-table-pagination) .ant-table {
+    border-bottom: 1px solid var(--ant-color-border-secondary);
+  }
+
+  /* Analytics page: table headers larger and taller than the compact default. */
   .insights-page .ant-table-thead > tr > th,
   .insights-page .ant-table-thead > tr > td {
     font-size: 15px;
@@ -169,17 +211,26 @@ a.ant-typography:hover .ant-typography {
   }
 
   @media (max-width: 767px) {
-    .insights-page > .ant-card-body {
-      padding: 16px;
-    }
-
     .insights-view-switch .ant-segmented-item-label {
       padding-inline: 8px;
     }
 
-    .insights-page .ant-radio-button-wrapper {
-      padding-inline: 4px;
-      white-space: nowrap;
+    /* On phones the title and the filters take a row each, so the title is never squeezed out. */
+    .insights-page .ant-card-head-wrapper {
+      flex-wrap: wrap;
+      gap: 8px;
+      padding-block: 10px;
+    }
+
+    .insights-page .ant-card-extra {
+      max-width: 100%;
+      margin-inline-start: 0;
+      overflow-x: auto;
+    }
+
+    .insights-page .ant-card-head-title {
+      flex: 0 1 auto;
+      margin-inline-end: auto;
     }
   }
 }

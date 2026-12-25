@@ -1,4 +1,4 @@
-import { Card, Input, Radio, Segmented } from 'antd';
+import { Input, Segmented } from 'antd';
 import { useTranslation } from 'react-i18next';
 import { useSearchParams } from 'react-router-dom';
 import { AppDetailHeader } from '@/components/app-detail-header';
@@ -97,9 +97,8 @@ export const Component = () => {
             ? () => openAppSettings(selectedApp)
             : undefined
         }
-        sectionLabel={t('realtime_metrics.title')}
       />
-      <Card className="insights-page">
+      <div className="insights-page">
         <div className="mb-4 flex flex-col gap-3 md:flex-row md:flex-wrap md:items-center md:justify-between">
           {/* Five views can outgrow a phone screen: scroll sideways, never the page */}
           <div className="insights-view-switch max-w-full overflow-x-auto">
@@ -128,27 +127,23 @@ export const Component = () => {
             )}
             {/* The traffic view's live series and hourly split have their own ranges */}
             {view !== 'traffic' && (
-              <Radio.Group
-                value={days}
-                onChange={(event) =>
-                  patchSearchParams(setSearchParams, {
-                    days:
-                      event.target.value === DEFAULT_INSIGHT_DAYS
-                        ? undefined
-                        : String(event.target.value),
-                  })
-                }
-                optionType="button"
-                buttonStyle="solid"
+              <Segmented
                 block={isMobile}
                 className="w-full md:w-auto"
-              >
-                {INSIGHT_DAY_OPTIONS.map((value) => (
-                  <Radio.Button key={value} value={value}>
-                    {t('app_insights.days_option', { days: value })}
-                  </Radio.Button>
-                ))}
-              </Radio.Group>
+                value={days}
+                onChange={(value) =>
+                  patchSearchParams(setSearchParams, {
+                    days:
+                      value === DEFAULT_INSIGHT_DAYS
+                        ? undefined
+                        : String(value),
+                  })
+                }
+                options={INSIGHT_DAY_OPTIONS.map((value) => ({
+                  value,
+                  label: t('app_insights.days_option', { days: value }),
+                }))}
+              />
             )}
           </div>
         </div>
@@ -180,7 +175,7 @@ export const Component = () => {
         ) : (
           <FailuresPanel appKey={selectedAppKey} days={days} />
         )}
-      </Card>
+      </div>
     </AppDrawerLayout>
   );
 };

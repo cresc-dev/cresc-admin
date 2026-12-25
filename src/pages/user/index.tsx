@@ -1,11 +1,12 @@
 import { LogoutOutlined } from '@ant-design/icons';
 import { useQueries } from '@tanstack/react-query';
-import { Button, Descriptions, message, Spin } from 'antd';
+import { Button, message, Spin } from 'antd';
+import type { ReactNode } from 'react';
 import { useTranslation } from 'react-i18next';
+import { PageContainer } from '@/components/page-container';
 import { api } from '@/services/api';
 import { logout } from '@/services/auth';
 import { useAppList, useUserInfo } from '@/utils/hooks';
-import { useIsMobile } from '@/utils/responsive';
 import { PRICING_LINK } from '../../constants/links';
 import { quotas } from '../../constants/quotas';
 import { EmailChangeButton, PasswordChangeButton } from './account-security';
@@ -23,7 +24,6 @@ function UserPanel() {
   const { t } = useTranslation();
   const { user, displayExpireDay, displayRemainingDays } = useUserInfo();
   const { apps } = useAppList();
-  const isMobile = useIsMobile();
   const appList = apps ?? [];
   const versionCountQueries = useQueries({
     queries: appList.map((app) => ({
@@ -89,118 +89,122 @@ function UserPanel() {
     subscriptionControlState(user);
 
   return (
-    <div className="body">
-      <Descriptions
-        title={t('user.account_info')}
-        column={1}
-        layout={isMobile ? 'vertical' : 'horizontal'}
-        size={isMobile ? 'small' : undefined}
-        styles={{
-          content: { wordBreak: 'break-word' },
-          label: isMobile ? undefined : { width: 134 },
-        }}
-        bordered
-      >
-        <Descriptions.Item label={t('user.username')}>{name}</Descriptions.Item>
-        <Descriptions.Item label={t('user.email')}>
+    <PageContainer
+      className="max-w-[960px]"
+      title={t('user.account_info')}
+      extra={
+        <div className="flex flex-wrap gap-2">
+          <Button href={PRICING_LINK} target="_blank" rel="noopener noreferrer">
+            {t('user.view_pricing')}
+          </Button>
+          <Button icon={<LogoutOutlined />} onClick={handleLogout}>
+            {t('user.logout')}
+          </Button>
+        </div>
+      }
+    >
+      <SettingList>
+        <SettingRow label={t('user.username')}>{name}</SettingRow>
+        <SettingRow label={t('user.email')}>
           <span className="break-all">{email}</span>
-        </Descriptions.Item>
-        <Descriptions.Item label={t('user.timezone')}>
+        </SettingRow>
+        <SettingRow label={t('user.timezone')}>
           <TimezoneSetting current={user.timezone} />
-        </Descriptions.Item>
-        <Descriptions.Item label={t('user.security_settings')}>
-          <div className="flex flex-wrap items-center gap-3">
+        </SettingRow>
+        <SettingRow label={t('user.security_settings')}>
+          <div className="flex flex-wrap items-center gap-x-5 gap-y-2">
             <EmailChangeButton currentEmail={email} />
             <PasswordChangeButton />
           </div>
-        </Descriptions.Item>
-        <Descriptions.Item label={t('user.subscription')}>
-          <div className="flex min-w-0 flex-col gap-2">
-            <div className="flex flex-col gap-3 md:flex-row md:items-center">
-              <div className="flex items-center gap-2 shrink-0">
-                <span className="whitespace-nowrap">{currentQuota.title}</span>
-                {pendingCancellation && (
-                  <span
-                    className="whitespace-nowrap"
-                    style={{ color: '#faad14', fontSize: 12 }}
-                  >
-                    {t('user.cancelling')}
-                  </span>
-                )}
-              </div>
-              {!quota && defaultQuota && (
-                <UpgradeDropdown
-                  currentQuota={defaultQuota}
-                  currentTier={tier}
-                  tierExpiresAt={user.tierExpiresAt}
-                />
-              )}
+        </SettingRow>
+      </SettingList>
+
+      <SettingList>
+        <SettingRow
+          label={t('user.subscription')}
+          action={
+            !quota &&
+            defaultQuota && (
+              <UpgradeDropdown
+                currentQuota={defaultQuota}
+                currentTier={tier}
+                tierExpiresAt={user.tierExpiresAt}
+              />
+            )
+          }
+        >
+          <span className="font-medium">{currentQuota.title}</span>
+          {pendingCancellation && (
+            <span className="ml-2 text-warning text-xs">
+              {t('user.cancelling')}
+            </span>
+          )}
+          {tier !== 'free' && canManageSubscription && (
+            <div className="mt-0.5 text-sm text-text-tertiary">
+              {t('user.upgrade_note')}
             </div>
-            {tier !== 'free' && canManageSubscription && (
-              <div className="max-w-2xl text-sm leading-6 text-slate-500">
-                {t('user.upgrade_note')}
-              </div>
-            )}
-          </div>
-        </Descriptions.Item>
-        <Descriptions.Item
+          )}
+        </SettingRow>
+        <SettingRow
           label={
             pendingCancellation
               ? t('user.expiration_date')
               : t('user.next_billing')
           }
-        >
-          <div className="grid min-w-0 grid-cols-1 items-center gap-x-3 gap-y-2 sm:grid-cols-[10rem_max-content]">
-            {displayExpireDay ? (
-              <div className="flex min-w-0 flex-col">
-                {displayExpireDay}
-                {pendingCancellation && displayRemainingDays && (
-                  <>
-                    <br />
-                    <div>{displayRemainingDays}</div>
-                  </>
-                )}
-              </div>
-            ) : (
-              t('user.not_available')
-            )}
-            {tier !== 'free' && canManageSubscription && (
+          action={
+            tier !== 'free' &&
+            canManageSubscription && (
               <CancelResumeButton cancelAtPeriodEnd={pendingCancellation} />
-            )}
-          </div>
-        </Descriptions.Item>
-        <Descriptions.Item label={t('user.billing_portal')}>
+            )
+          }
+        >
+          {displayExpireDay || t('user.not_available')}
+          {displayExpireDay && pendingCancellation && displayRemainingDays && (
+            <div className="mt-0.5 text-sm text-text-tertiary">
+              {displayRemainingDays}
+            </div>
+          )}
+        </SettingRow>
+        <SettingRow label={t('user.billing_portal')}>
           <BillingPortalButton />
-        </Descriptions.Item>
-        <Descriptions.Item label={t('user.quota_details')}>
-          <QuotaDetailsPanel
-            dailyQuota={currentQuota.pv}
-            last7dAvg={user.last7dAvg}
-            last7dCounts={user.last7dCounts}
-            remainingChecks={remainingChecks}
-            rows={quotaUsageRows}
-            sizeLimits={quotaSizeLimits}
-          />
-        </Descriptions.Item>
-      </Descriptions>
-      <br />
-      <div className="flex flex-col gap-3 md:flex-row md:items-center">
-        <Button
-          href={PRICING_LINK}
-          target="_blank"
-          className="w-full md:w-auto"
-        >
-          {t('user.view_pricing')}
-        </Button>
-        <Button
-          danger
-          icon={<LogoutOutlined />}
-          onClick={handleLogout}
-          className="w-full md:w-auto"
-        >
-          {t('user.logout')}
-        </Button>
-      </div>
+        </SettingRow>
+      </SettingList>
+
+      <QuotaDetailsPanel
+        dailyQuota={currentQuota.pv}
+        last7dAvg={user.last7dAvg}
+        last7dCounts={user.last7dCounts}
+        remainingChecks={remainingChecks}
+        rows={quotaUsageRows}
+        sizeLimits={quotaSizeLimits}
+      />
+    </PageContainer>
+  );
+}
+
+function SettingList({ children }: { children: ReactNode }) {
+  return (
+    <div className="mb-4 divide-y divide-border-secondary rounded-xl border border-border-secondary bg-container">
+      {children}
+    </div>
+  );
+}
+
+/** One setting: name on the left, value in the middle, action on the right; stacked on phones. */
+function SettingRow({
+  label,
+  action,
+  children,
+}: {
+  label: ReactNode;
+  action?: ReactNode;
+  children: ReactNode;
+}) {
+  return (
+    <div className="flex flex-col gap-x-6 gap-y-1.5 px-4 py-3.5 md:min-h-[62px] md:flex-row md:items-center md:px-5">
+      <div className="w-36 shrink-0 text-sm text-text-secondary">{label}</div>
+      <div className="min-w-0 flex-1">{children}</div>
+      {action && <div className="shrink-0">{action}</div>}
     </div>
   );
 }

@@ -1,7 +1,6 @@
 import {
   DownloadOutlined,
   EyeOutlined,
-  FileTextOutlined,
   SearchOutlined,
 } from '@ant-design/icons';
 import {
@@ -25,6 +24,10 @@ import isSameOrAfter from 'dayjs/plugin/isSameOrAfter';
 import isSameOrBefore from 'dayjs/plugin/isSameOrBefore';
 import relativeTime from 'dayjs/plugin/relativeTime';
 import { useTranslation } from 'react-i18next';
+import { CodeBlock } from '@/components/code-block';
+import { PageContainer } from '@/components/page-container';
+import { StatusText } from '@/components/status-text';
+import { TablePanel } from '@/components/table-panel';
 import { downloadCsv } from '@/utils/csv';
 import { DATE_TIME_SECONDS_FORMAT, formatDateTime } from '@/utils/format';
 import { patchSearchParams } from '@/utils/helper';
@@ -232,15 +235,15 @@ const AuditLogs = () => {
       width: 90,
       render: (statusCode: string) => {
         const code = Number(statusCode);
-        const color =
+        const tone =
           code >= 500
-            ? 'red'
+            ? 'error'
             : code >= 400
-              ? 'orange'
+              ? 'warning'
               : code >= 200
-                ? 'green'
-                : 'default';
-        return <Tag color={color}>{statusCode}</Tag>;
+                ? 'success'
+                : 'neutral';
+        return <StatusText tone={tone}>{statusCode}</StatusText>;
       },
     },
     {
@@ -307,6 +310,7 @@ const AuditLogs = () => {
       render: (_value, record) => (
         <Button
           type="link"
+          className="px-0"
           icon={<EyeOutlined />}
           onClick={(event) => {
             event.stopPropagation();
@@ -320,19 +324,34 @@ const AuditLogs = () => {
   ];
 
   return (
-    <div className="rounded-lg border border-slate-200 bg-container p-4 shadow-sm md:p-5">
-      <div className="mb-4">
-        <div className="mb-2 flex flex-col gap-3 md:flex-row md:items-center md:justify-between">
-          <div>
-            <h2 className="flex items-center gap-2 text-lg font-semibold md:text-xl">
-              <FileTextOutlined />
-              {t('audit_logs.title')}
-            </h2>
-            <p className="mt-1 text-sm text-gray-500">
-              {t('audit_logs.description')}
-            </p>
-          </div>
-          <div className="flex flex-col gap-2 md:flex-row md:flex-wrap md:items-center">
+    <PageContainer
+      title={t('audit_logs.title')}
+      description={t('audit_logs.description')}
+      extra={
+        <Button
+          icon={<DownloadOutlined />}
+          onClick={handleExportCsv}
+          disabled={filteredAuditLogs.length === 0}
+        >
+          {t('audit_logs.export_csv')}
+        </Button>
+      }
+    >
+      {isCapped && (
+        <Alert
+          type="warning"
+          showIcon
+          className="mb-4"
+          message={t('audit_logs.capped_notice', {
+            loaded: auditLogs.length,
+            total,
+          })}
+        />
+      )}
+
+      <TablePanel
+        toolbar={
+          <>
             <Input
               allowClear
               value={searchInput}
@@ -407,56 +426,36 @@ const AuditLogs = () => {
               allowClear
               disabledDate={disabledDate}
             />
-            <Button
-              type="primary"
-              icon={<DownloadOutlined />}
-              onClick={handleExportCsv}
-              disabled={filteredAuditLogs.length === 0}
-              className="w-full md:w-auto"
-            >
-              {t('audit_logs.export_csv')}
-            </Button>
-          </div>
-        </div>
-        <div className="text-sm text-gray-500">
-          {t('audit_logs.matching_logs', {
-            filtered: filteredAuditLogs.length,
-            total: auditLogs.length,
+            <span className="text-sm text-text-tertiary md:ml-auto">
+              {t('audit_logs.matching_logs', {
+                filtered: filteredAuditLogs.length,
+                total: auditLogs.length,
+              })}
+            </span>
+          </>
+        }
+      >
+        <Table
+          rowKey="id"
+          columns={columns}
+          dataSource={filteredAuditLogs}
+          loading={isLoading}
+          onChange={handleTableChange}
+          pagination={getTablePagination(
+            tableState,
+            filteredAuditLogs.length,
+            (count) => t('audit_logs.records_count', { count }),
+          )}
+          size={isMobile ? 'small' : 'middle'}
+          scroll={{ x: isMobile ? 860 : 1240 }}
+          onRow={(record) => ({
+            className: 'cursor-pointer',
+            onClick: () => {
+              patchSearchParams(setSearchParams, { logId: String(record.id) });
+            },
           })}
-        </div>
-        {isCapped && (
-          <Alert
-            type="warning"
-            showIcon
-            className="mt-2"
-            message={t('audit_logs.capped_notice', {
-              loaded: auditLogs.length,
-              total,
-            })}
-          />
-        )}
-      </div>
-
-      <Table
-        rowKey="id"
-        columns={columns}
-        dataSource={filteredAuditLogs}
-        loading={isLoading}
-        onChange={handleTableChange}
-        pagination={getTablePagination(
-          tableState,
-          filteredAuditLogs.length,
-          (count) => t('audit_logs.records_count', { count }),
-        )}
-        size={isMobile ? 'small' : 'middle'}
-        scroll={{ x: isMobile ? 860 : 1320 }}
-        onRow={(record) => ({
-          className: 'cursor-pointer',
-          onClick: () => {
-            patchSearchParams(setSearchParams, { logId: String(record.id) });
-          },
-        })}
-      />
+        />
+      </TablePanel>
 
       <Drawer
         title={
@@ -534,27 +533,25 @@ const AuditLogs = () => {
               <div className="mb-2 font-medium">
                 {t('audit_logs.detail_payload')}
               </div>
-              <pre className="max-h-96 overflow-auto rounded bg-gray-50 p-3 text-xs">
+              <CodeBlock className="max-h-96">
                 {JSON.stringify(
                   getPreviewData(selectedLog.data) ?? {},
                   null,
                   2,
                 )}
-              </pre>
+              </CodeBlock>
             </div>
 
             <div>
               <div className="mb-2 font-medium">
                 {t('audit_logs.detail_ua')}
               </div>
-              <pre className="whitespace-pre-wrap break-all rounded bg-gray-50 p-3 text-xs">
-                {selectedLog.userAgent || '-'}
-              </pre>
+              <CodeBlock>{selectedLog.userAgent || '-'}</CodeBlock>
             </div>
           </Space>
         )}
       </Drawer>
-    </div>
+    </PageContainer>
   );
 };
 

@@ -38,14 +38,14 @@ export function QuotaDetailsPanel({
       : 'normal';
 
   return (
-    <div className="overflow-hidden rounded-xl border border-slate-200 bg-container">
-      <div className="grid items-stretch gap-4 border-slate-100 border-b bg-gradient-to-br from-slate-50 to-container p-4 lg:grid-cols-2">
+    <div className="overflow-hidden rounded-xl border border-border-secondary bg-container">
+      <div className="grid items-stretch gap-x-10 gap-y-6 border-border-secondary border-b p-5 lg:grid-cols-2">
         <div className="flex min-h-[150px] flex-col">
           <div className="flex items-center justify-between gap-2">
             <div>
-              <div className="font-medium text-slate-900">
+              <h2 className="m-0 font-medium text-[15px]">
                 {t('user.daily_checks')}
-              </div>
+              </h2>
               <div className="mt-0.5 text-slate-500 text-xs">
                 {t('user.daily_checks_desc')}
               </div>
@@ -56,10 +56,10 @@ export function QuotaDetailsPanel({
           </div>
           <div className="mt-4">
             <div>
-              <div className="text-[11px] text-gray-500">
+              <div className="text-gray-500 text-xs">
                 {t('user.remaining_today')}
               </div>
-              <div className="mt-1 font-semibold text-2xl leading-none tabular-nums">
+              <div className="mt-1 font-semibold text-3xl leading-tight tabular-nums">
                 {remainingChecks === undefined
                   ? dailyQuota.toLocaleString()
                   : Math.max(0, remainingChecks).toLocaleString()}
@@ -87,10 +87,10 @@ export function QuotaDetailsPanel({
         />
       </div>
 
-      <div className="divide-y divide-slate-100">
+      <div className="divide-y divide-border-secondary">
         {rows.map((row) => (
           <div
-            className="grid gap-3 px-4 py-3 md:grid-cols-[minmax(140px,0.9fr)_minmax(180px,1fr)_minmax(180px,1.2fr)] md:items-center"
+            className="grid gap-3 px-5 py-3.5 md:grid-cols-[minmax(140px,0.9fr)_minmax(180px,1fr)_minmax(180px,1.2fr)] md:items-center"
             key={row.key}
           >
             <div>
@@ -102,7 +102,7 @@ export function QuotaDetailsPanel({
               </div>
               <div className="mt-0.5 text-slate-500 text-xs">{row.note}</div>
             </div>
-            <div className="font-semibold tabular-nums">{row.value}</div>
+            <div className="tabular-nums">{row.value}</div>
             <Progress
               percent={row.percent}
               showInfo={false}
@@ -113,15 +113,13 @@ export function QuotaDetailsPanel({
         ))}
       </div>
 
-      <div className="border-slate-100 border-t bg-slate-50/70 px-4 py-3">
-        <div className="mb-2 font-medium text-slate-700 text-xs">
-          {t('user.limits')}
-        </div>
+      <div className="border-border-secondary border-t px-5 py-4">
+        <div className="mb-3 font-medium text-sm">{t('user.limits')}</div>
         <div className="grid gap-2 sm:grid-cols-3">
           {sizeLimits.map((item) => (
             <div key={item.label}>
-              <div className="text-[11px] text-slate-500">{item.label}</div>
-              <div className="mt-0.5 font-medium">{item.value}</div>
+              <div className="text-slate-500 text-xs">{item.label}</div>
+              <div className="mt-0.5 tabular-nums">{item.value}</div>
             </div>
           ))}
         </div>
@@ -155,8 +153,8 @@ function MiniQuotaBars({
     });
 
   return (
-    <div className="flex h-full min-h-[150px] flex-col rounded-lg border border-slate-200/70 bg-container/70 p-3">
-      <div className="mb-1 flex items-center justify-between text-[11px] text-gray-500">
+    <div className="flex h-full min-h-[150px] flex-col">
+      <div className="mb-1 flex items-center justify-between text-gray-500 text-xs">
         <span>{title}</span>
       </div>
       {bars.length > 0 ? (
@@ -179,12 +177,12 @@ function MiniQuotaBars({
                     title={`${bar.dateLabel}: ${bar.value.toLocaleString()} ${tooltipSuffix}`}
                   >
                     <div
-                      className="w-full rounded bg-blue-500 transition-colors hover:bg-blue-600"
+                      className="w-full rounded bg-primary transition-colors hover:bg-primary-hover"
                       style={{ height: `${percent}%` }}
                     />
                   </Tooltip>
                 </div>
-                <span className="mt-1 text-[10px] text-gray-400 tabular-nums">
+                <span className="mt-1 text-[11px] text-gray-400 tabular-nums">
                   {bar.dateLabel}
                 </span>
               </div>
@@ -192,7 +190,7 @@ function MiniQuotaBars({
           })}
         </div>
       ) : (
-        <div className="mt-2 flex flex-1 items-center justify-center rounded bg-container text-gray-400 text-xs">
+        <div className="mt-2 flex flex-1 items-center justify-center text-gray-400 text-xs">
           {t('user.no_7day_details')}
         </div>
       )}

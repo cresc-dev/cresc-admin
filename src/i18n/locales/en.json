@@ -1,9 +1,5 @@
 {
   "login": {
-    "eyebrow_story": "Release control plane",
-    "heading_story": "Ship React Native updates with fewer moving parts.",
-    "description_story": "Watch rollout health, package drift, and api access from one workspace built for fast release cycles.",
-    "eyebrow_secure": "Secure sign in",
     "welcome_back": "Welcome back",
     "identity_trust": "Use the same identity your team already trusts.",
     "signing_in_google": "Signing in with Google",
@@ -173,7 +169,6 @@
     "next_billing": "Next billing date",
     "expiration_date": "Expiration date",
     "not_available": "Not available",
-    "quota_details": "Quota details",
     "apps": "Apps",
     "apps_note": "Total apps under this account",
     "ota_bundles": "OTA bundles",
@@ -212,11 +207,9 @@
     "no_search_results": "No apps match this search",
     "no_apps": "No apps yet",
     "create_first": "Create First App",
-    "active": "Active",
     "paused": "Paused",
     "app_key": "App Key",
-    "checks": "Checks",
-    "open_manage": "Open app management"
+    "checks": "Checks"
   },
   "api_tokens": {
     "create_success": "API Key created successfully",
@@ -995,6 +988,7 @@
     "orders_count": "{{count}} links"
   },
   "reset_password": {
+    "title": "Reset password",
     "step_email": "Enter your email",
     "step_password": "Set a new password",
     "step_success": "Success",
@@ -1049,6 +1043,7 @@
     "custom_orders": "Payment Links"
   },
   "app_drawer": {
+    "placement": "List position",
     "drag_to_sort": "Drag to reorder pinned apps",
     "pin_app": "Pin to top",
     "unpin_app": "Unpin",
@@ -1154,7 +1149,6 @@
     "tab_versions": "OTA Versions",
     "tab_packages": "Native Packages",
     "loading_app": "Loading app",
-    "breadcrumb_apps": "Apps",
     "search": "Search"
   },
   "version_table": {
@@ -1217,6 +1211,7 @@
     "status_map_expired": "Expired"
   },
   "bind_package": {
+    "publish": "Publish",
     "target_package": "Target Native Package:",
     "ota_version": "OTA Version:",
     "native_warning": "Changes in pure JavaScript dependencies are usually safe. If any changed dependency includes <strong>native code</strong>, the OTA update may cause feature issues or even crashes. Please review carefully and run a full QR-code based test before publishing to production.",

@@ -2,26 +2,23 @@ import { DeleteOutlined, PlusOutlined, SaveOutlined } from '@ant-design/icons';
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import {
   Button,
-  Card,
   Form,
   Input,
   message,
   Modal,
   Popconfirm,
   Space,
-  Spin,
   Table,
-  Typography,
 } from 'antd';
 import type { ColumnsType } from 'antd/es/table';
 import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
+import { PageContainer } from '@/components/page-container';
+import { TablePanel } from '@/components/table-panel';
 import JsonEditor from '@/pages/manage/components/json-editor';
 import { adminApi } from '@/services/admin-api';
 import { adminKeys } from '@/utils/query-keys';
 import { useIsMobile, useModalWidth } from '@/utils/responsive';
-
-const { Title } = Typography;
 
 interface ConfigItem {
   key: string;
@@ -125,7 +122,7 @@ export const LegacyConfigPage = () => {
         try {
           const parsed = JSON.parse(value);
           return (
-            <pre className="m-0 max-h-24 overflow-auto text-xs bg-gray-100 p-2 rounded">
+            <pre className="m-0 max-h-24 overflow-auto rounded-lg bg-slate-50 p-2 text-xs">
               {JSON.stringify(parsed, null, 2)}
             </pre>
           );
@@ -163,33 +160,25 @@ export const LegacyConfigPage = () => {
   ];
 
   return (
-    <div className="page-section">
-      <Card>
-        <div className="flex flex-col gap-3 md:flex-row md:items-center md:justify-between mb-4">
-          <Title level={4} className="m-0!">
-            {t('admin_config.title')}
-          </Title>
-          <Button
-            type="primary"
-            icon={<PlusOutlined />}
-            onClick={handleAdd}
-            className="w-full md:w-auto"
-          >
-            {t('admin_config.add_config')}
-          </Button>
-        </div>
-
-        <Spin spinning={isLoading}>
-          <Table
-            dataSource={configList}
-            columns={columns}
-            rowKey="key"
-            size={isMobile ? 'small' : 'middle'}
-            pagination={false}
-            scroll={{ x: 720 }}
-          />
-        </Spin>
-      </Card>
+    <PageContainer
+      title={t('admin_config.title')}
+      extra={
+        <Button type="primary" icon={<PlusOutlined />} onClick={handleAdd}>
+          {t('admin_config.add_config')}
+        </Button>
+      }
+    >
+      <TablePanel>
+        <Table
+          loading={isLoading}
+          dataSource={configList}
+          columns={columns}
+          rowKey="key"
+          size={isMobile ? 'small' : 'middle'}
+          pagination={false}
+          scroll={{ x: 720 }}
+        />
+      </TablePanel>
 
       <Modal
         title={
@@ -244,6 +233,6 @@ export const LegacyConfigPage = () => {
           </Form.Item>
         </Form>
       </Modal>
-    </div>
+    </PageContainer>
   );
 };

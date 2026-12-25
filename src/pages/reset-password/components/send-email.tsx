@@ -35,7 +35,9 @@ export default function SendEmail() {
   }
   return (
     <Form
-      className="w-80 mx-auto"
+      className="max-w-[360px]"
+      layout="vertical"
+      requiredMark={false}
       onFinish={async (values: { email: string }) => {
         const email = values?.email;
         await sendEmail(email);
@@ -44,19 +46,17 @@ export default function SendEmail() {
     >
       <Form.Item
         name="email"
+        label={t('reset_password.email_placeholder')}
         rules={[{ type: 'email', message: t('reset_password.email_invalid') }]}
       >
-        <Input
-          placeholder={t('reset_password.email_placeholder')}
-          type="email"
-          required
-        />
+        <Input type="email" size="large" autoComplete="email" required />
       </Form.Item>
       {captcha.widget && <Form.Item>{captcha.widget}</Form.Item>}
       <Form.Item>
         <Button
           type="primary"
           htmlType="submit"
+          size="large"
           loading={isPending}
           disabled={!captcha.ready}
           block

@@ -5,7 +5,6 @@ import {
   Button,
   Input,
   Select,
-  Space,
   Table,
   Tag,
   Tooltip,
@@ -16,6 +15,8 @@ import dayjs from 'dayjs';
 import { useEffect, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { useSearchParams } from 'react-router-dom';
+import { PageContainer } from '@/components/page-container';
+import { TablePanel } from '@/components/table-panel';
 import { adminApi } from '@/services/admin-api';
 import { patchSearchParams } from '@/utils/helper';
 import { adminKeys } from '@/utils/query-keys';
@@ -30,7 +31,7 @@ import {
   summarizeFields,
 } from './admin-error-logs.logic';
 
-const { Paragraph, Text, Title } = Typography;
+const { Paragraph, Text } = Typography;
 
 export const Component = () => {
   const { t } = useTranslation();
@@ -107,71 +108,10 @@ export const Component = () => {
     logsQuery.error instanceof Error ? logsQuery.error.message : undefined;
 
   return (
-    <div className="page-section">
-      <div className="mb-4">
-        <Title level={4} className="m-0!">
-          {t('admin_error_logs.title')}
-        </Title>
-        <Text type="secondary">{t('admin_error_logs.description')}</Text>
-      </div>
-      <Space wrap className="mb-4">
-        <Select
-          value={filters.source}
-          style={{ width: 170 }}
-          onChange={(value) =>
-            patchSearchParams(setSearchParams, {
-              source: value === 'all' ? null : value,
-            })
-          }
-          options={ERROR_LOG_SOURCES.map((value) => ({
-            value,
-            label: value === 'all' ? t('admin_error_logs.all_sources') : value,
-          }))}
-        />
-        <Select
-          value={filters.severity}
-          style={{ width: 150 }}
-          onChange={(value) =>
-            patchSearchParams(setSearchParams, {
-              severity: value === 'ERROR' ? null : value,
-            })
-          }
-          options={ERROR_LOG_SEVERITIES.map((value) => ({
-            value,
-            label: t(`admin_error_logs.severity_${value.toLowerCase()}`),
-          }))}
-        />
-        <Select
-          value={filters.hours}
-          style={{ width: 130 }}
-          onChange={(value) =>
-            patchSearchParams(setSearchParams, {
-              hours: value === 24 ? null : String(value),
-            })
-          }
-          options={ERROR_LOG_HOURS.map((value) => ({
-            value,
-            label: t('admin_error_logs.last_hours', { count: value }),
-          }))}
-        />
-        <Input
-          allowClear
-          prefix={<SearchOutlined />}
-          placeholder={t('admin_error_logs.search_placeholder')}
-          style={{ width: 240 }}
-          value={searchInput}
-          onChange={(event) => {
-            setSearchInput(event.target.value);
-            if (!event.target.value) {
-              patchSearchParams(setSearchParams, { q: null });
-            }
-          }}
-          onPressEnter={() =>
-            patchSearchParams(setSearchParams, {
-              q: searchInput.trim() || null,
-            })
-          }
-        />
+    <PageContainer
+      title={t('admin_error_logs.title')}
+      description={t('admin_error_logs.description')}
+      extra={
         <Button
           icon={<ReloadOutlined />}
           loading={logsQuery.isFetching && !logsQuery.isFetchingNextPage}
@@ -179,7 +119,8 @@ export const Component = () => {
         >
           {t('admin_error_logs.refresh')}
         </Button>
-      </Space>
+      }
+    >
       {logsQuery.isError && (
         <Alert
           className="mb-4"
@@ -189,46 +130,111 @@ export const Component = () => {
           description={errorMessage}
         />
       )}
-      <Table
-        rowKey={(entry) => `${entry.insertId}:${entry.timestamp}`}
-        size="small"
-        columns={columns}
-        dataSource={entries}
-        loading={logsQuery.isLoading}
-        pagination={false}
-        scroll={{ x: 800 }}
-        locale={{ emptyText: t('admin_error_logs.empty') }}
-        expandable={{
-          rowExpandable: (entry) => Boolean(entry.fields || entry.revision),
-          expandedRowRender: (entry) => (
-            <div className="min-w-0">
-              {entry.revision && (
-                <Text type="secondary" className="text-xs">
-                  {entry.revision} · {entry.timestamp}
-                </Text>
-              )}
-              {entry.fields && (
-                <Paragraph
-                  copyable
-                  className="m-0! whitespace-pre-wrap break-all font-mono text-xs"
-                >
-                  {JSON.stringify(entry.fields, null, 2)}
-                </Paragraph>
-              )}
-            </div>
-          ),
-        }}
-      />
-      {logsQuery.hasNextPage && (
-        <div className="mt-4 flex justify-center">
-          <Button
-            loading={logsQuery.isFetchingNextPage}
-            onClick={() => logsQuery.fetchNextPage()}
-          >
-            {t('admin_error_logs.load_more')}
-          </Button>
-        </div>
-      )}
-    </div>
+      <TablePanel
+        toolbar={
+          <>
+            <Select
+              value={filters.source}
+              className="w-full md:w-[170px]"
+              onChange={(value) =>
+                patchSearchParams(setSearchParams, {
+                  source: value === 'all' ? null : value,
+                })
+              }
+              options={ERROR_LOG_SOURCES.map((value) => ({
+                value,
+                label:
+                  value === 'all' ? t('admin_error_logs.all_sources') : value,
+              }))}
+            />
+            <Select
+              value={filters.severity}
+              className="w-full md:w-[150px]"
+              onChange={(value) =>
+                patchSearchParams(setSearchParams, {
+                  severity: value === 'ERROR' ? null : value,
+                })
+              }
+              options={ERROR_LOG_SEVERITIES.map((value) => ({
+                value,
+                label: t(`admin_error_logs.severity_${value.toLowerCase()}`),
+              }))}
+            />
+            <Select
+              value={filters.hours}
+              className="w-full md:w-[130px]"
+              onChange={(value) =>
+                patchSearchParams(setSearchParams, {
+                  hours: value === 24 ? null : String(value),
+                })
+              }
+              options={ERROR_LOG_HOURS.map((value) => ({
+                value,
+                label: t('admin_error_logs.last_hours', { count: value }),
+              }))}
+            />
+            <Input
+              allowClear
+              prefix={<SearchOutlined />}
+              placeholder={t('admin_error_logs.search_placeholder')}
+              className="w-full md:w-60"
+              value={searchInput}
+              onChange={(event) => {
+                setSearchInput(event.target.value);
+                if (!event.target.value) {
+                  patchSearchParams(setSearchParams, { q: null });
+                }
+              }}
+              onPressEnter={() =>
+                patchSearchParams(setSearchParams, {
+                  q: searchInput.trim() || null,
+                })
+              }
+            />
+          </>
+        }
+      >
+        <Table
+          rowKey={(entry) => `${entry.insertId}:${entry.timestamp}`}
+          size="small"
+          columns={columns}
+          dataSource={entries}
+          loading={logsQuery.isLoading}
+          pagination={false}
+          scroll={{ x: 800 }}
+          locale={{ emptyText: t('admin_error_logs.empty') }}
+          expandable={{
+            rowExpandable: (entry) => Boolean(entry.fields || entry.revision),
+            expandedRowRender: (entry) => (
+              <div className="min-w-0">
+                {entry.revision && (
+                  <Text type="secondary" className="text-xs">
+                    {entry.revision} · {entry.timestamp}
+                  </Text>
+                )}
+                {entry.fields && (
+                  <Paragraph
+                    copyable
+                    className="m-0! whitespace-pre-wrap break-all font-mono text-xs"
+                  >
+                    {JSON.stringify(entry.fields, null, 2)}
+                  </Paragraph>
+                )}
+              </div>
+            ),
+          }}
+        />
+        {logsQuery.hasNextPage && (
+          <div className="flex justify-center border-border-secondary border-t p-3">
+            <Button
+              loading={logsQuery.isFetchingNextPage}
+              onClick={() => logsQuery.fetchNextPage()}
+            >
+              {t('admin_error_logs.load_more')}
+            </Button>
+          </div>
+        )}
+      </TablePanel>
+    </PageContainer>
   );
 };

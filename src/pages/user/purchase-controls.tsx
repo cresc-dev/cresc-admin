@@ -191,7 +191,7 @@ export const UpgradeDropdown = ({
       content: (
         <div className="space-y-3 text-sm leading-6">
           <p>{t('user.upgrade_desc')}</p>
-          <div className="rounded-md border border-slate-200 bg-slate-50 px-3 py-2">
+          <div className="rounded-lg border border-border-secondary px-3 py-2">
             <div>
               {t('user.new_plan_price')}{' '}
               <strong>

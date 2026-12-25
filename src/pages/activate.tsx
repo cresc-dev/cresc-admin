@@ -65,7 +65,9 @@ const Activate = () => {
         subTitle={t('activate.set_password_hint')}
         extra={
           <Form
-            className="m-auto w-80"
+            className="m-auto max-w-[360px] text-left"
+            layout="vertical"
+            requiredMark={false}
             onFinish={async (values: { pwd: string; pwd2: string }) => {
               setSubmitting(true);
               try {
@@ -80,11 +82,12 @@ const Activate = () => {
             <Form.Item
               hasFeedback
               name="pwd"
+              label={t('activate.password_placeholder')}
               rules={[passwordFormatRule(t('activate.password_rules'))]}
             >
               <Input
                 type="password"
-                placeholder={t('activate.password_placeholder')}
+                size="large"
                 autoComplete="new-password"
                 required
               />
@@ -92,6 +95,7 @@ const Activate = () => {
             <Form.Item
               hasFeedback
               name="pwd2"
+              label={t('activate.confirm_placeholder')}
               rules={[
                 confirmPasswordRule({
                   field: 'pwd',
@@ -102,7 +106,7 @@ const Activate = () => {
             >
               <Input
                 type="password"
-                placeholder={t('activate.confirm_placeholder')}
+                size="large"
                 autoComplete="new-password"
                 required
               />
@@ -111,6 +115,7 @@ const Activate = () => {
               <Button
                 type="primary"
                 htmlType="submit"
+                size="large"
                 loading={submitting}
                 block
               >

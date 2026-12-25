@@ -1,5 +1,9 @@
 {
   "login": {
+    "eyebrow_story": "发布控制台",
+    "heading_story": "用更少的环节发布 React Native 更新。",
+    "description_story": "在一个为快速发版周期打造的工作区中，监控发布健康度、包漂移和 API 访问。",
+    "eyebrow_secure": "安全登录",
     "welcome_back": "欢迎回来",
     "identity_trust": "使用您团队已信任的身份登录。",
     "signing_in_google": "正在通过 Google 登录",

@@ -1,5 +1,9 @@
 {
   "login": {
+    "eyebrow_story": "Release control plane",
+    "heading_story": "Ship React Native updates with fewer moving parts.",
+    "description_story": "Watch rollout health, package drift, and api access from one workspace built for fast release cycles.",
+    "eyebrow_secure": "Secure sign in",
     "welcome_back": "Welcome back",
     "identity_trust": "Use the same identity your team already trusts.",
     "signing_in_google": "Signing in with Google",

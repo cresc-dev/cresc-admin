@@ -1,14 +1,19 @@
-import { Layout } from 'antd';
+import { ConfigProvider, Layout } from 'antd';
 import { Outlet, useLocation } from 'react-router-dom';
+import { getThemeConfig } from '@/theme';
 import { useUserInfo } from '@/utils/hooks';
 import { useIsMobile } from '@/utils/responsive';
 import Footer from './footer';
 import TopNavigation from './top-navigation';
 
+// The login page is drawn in fixed light colors, so it stays light in dark mode
+const loginTheme = { ...getThemeConfig(false), inherit: false };
+
 const MainLayout = () => {
   const { user } = useUserInfo();
   const location = useLocation();
   const isMobile = useIsMobile();
+  const isLoginPage = location.pathname === '/login';
   const usesPublicChrome = [
     '/activate',
     '/change-email',
@@ -25,27 +30,35 @@ const MainLayout = () => {
   const showAuthenticatedChrome = Boolean(user) && !usesPublicChrome;
 
   return (
-    <Layout>
+    <ConfigProvider theme={isLoginPage ? loginTheme : undefined}>
       <Layout>
-        <Layout.Header
-          style={{
-            ...style.header,
-            paddingInline: isMobile ? 12 : 24,
-          }}
-        >
-          <TopNavigation
-            isMobile={isMobile}
-            showAuthenticatedChrome={showAuthenticatedChrome}
-          />
-        </Layout.Header>
-        <Layout.Content id="main-body" style={style.body}>
-          <div className="flex-1">
-            <Outlet />
-          </div>
-          <Footer />
-        </Layout.Content>
+        <Layout className={isLoginPage ? 'login-layout' : undefined}>
+          <Layout.Header
+            className={isLoginPage ? 'login-layout-header' : undefined}
+            style={{
+              ...style.header,
+              ...(isLoginPage ? style.loginHeader : null),
+              paddingInline: isMobile ? 12 : 24,
+            }}
+          >
+            <TopNavigation
+              isMobile={isMobile}
+              showAuthenticatedChrome={showAuthenticatedChrome}
+            />
+          </Layout.Header>
+          <Layout.Content
+            id="main-body"
+            className={isLoginPage ? 'login-layout-body' : undefined}
+            style={style.body}
+          >
+            <div className="flex-1">
+              <Outlet />
+            </div>
+            <Footer />
+          </Layout.Content>
+        </Layout>
       </Layout>
-    </Layout>
+    </ConfigProvider>
   );
 };
 
@@ -62,6 +75,10 @@ const style: Style = {
     borderBottom: '1px solid var(--ant-color-border-secondary)',
     boxShadow: 'none',
     zIndex: 10,
+  },
+  loginHeader: {
+    background: 'transparent',
+    boxShadow: 'none',
   },
   body: {
     overflow: 'auto',

@@ -5,7 +5,8 @@ import enUS from 'antd/locale/en_US';
 import zhCN from 'antd/locale/zh_CN';
 import { createRoot } from 'react-dom/client';
 import { RouterProvider } from 'react-router-dom';
-import './i18n';
+import i18n from './i18n';
+import { switchLanguage } from './i18n/catalogs';
 // import { DndProvider } from "react-dnd";
 // import { HTML5Backend } from "react-dnd-html5-backend";
 import './index.css';
@@ -29,7 +30,11 @@ window.addEventListener('load', () => {
 
 const root = document.getElementById('main');
 if (root) {
-  createRoot(root).render(<App />);
+  // The catalog downloads in parallel with the page code. If it still fails
+  // after a retry, render anyway rather than leave a blank page
+  void switchLanguage(i18n.language)
+    .catch((error) => console.error('Failed to load translations', error))
+    .then(() => createRoot(root).render(<App />));
 }
 
 function ThemedApp() {

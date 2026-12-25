@@ -7,11 +7,13 @@ import {
   SunOutlined,
 } from '@ant-design/icons';
 import type { MenuProps } from 'antd';
-import { Button, Dropdown } from 'antd';
+import { Button, Dropdown, message } from 'antd';
 import type { ReactNode } from 'react';
 import { useTranslation } from 'react-i18next';
 import { THEME_MODE_LABEL_KEY } from '@/constants/i18n-keys';
 import { DOCUMENTATION_LINK } from '@/constants/links';
+import i18n from '@/i18n';
+import { switchLanguage } from '@/i18n/catalogs';
 import { rootRouterPath } from '@/router';
 import { type ThemeMode, useThemeMode } from '@/utils/theme-mode';
 
@@ -57,6 +59,13 @@ export function getCurrentLanguage(language?: string) {
   return language?.toLowerCase().startsWith('zh') ? 'zh-CN' : 'en';
 }
 
+/** Switches the console language; if its catalog fails to download, says so and keeps the current one. */
+export function changeLanguage(language: string) {
+  switchLanguage(language).catch(() => {
+    message.error(i18n.t('error_boundary.section_title'));
+  });
+}
+
 function LanguageSwitcher() {
   const { t, i18n } = useTranslation();
   const currentLanguage = getCurrentLanguage(
@@ -74,7 +83,7 @@ function LanguageSwitcher() {
         selectable: true,
         selectedKeys: [currentLanguage],
         onClick: ({ key }) => {
-          void i18n.changeLanguage(key);
+          changeLanguage(key);
         },
       }}
       placement="bottomRight"

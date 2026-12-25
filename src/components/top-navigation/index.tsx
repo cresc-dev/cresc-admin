@@ -22,9 +22,10 @@ import { useUserInfo } from '@/utils/hooks';
 import { type ThemeMode, useThemeMode } from '@/utils/theme-mode';
 import { ReactComponent as LogoH } from '../../assets/logo-h.svg';
 import { DailyCheckQuotaUserTrigger } from '../daily-check-quota';
-import { SwitchEndpointModal } from '../switch-endpoint-modal';
+import { lazyModal } from '../lazy-modal';
 import { AppSwitcher } from './app-switcher';
 import {
+  changeLanguage,
   getCurrentLanguage,
   getExternalItems,
   getLanguageMenuItem,
@@ -35,6 +36,10 @@ import {
 } from './nav-items';
 import { useManageAppDrawerPlacement } from './use-app-drawer-placement';
 import { WorkspaceSwitcher } from './workspace-switcher';
+
+const SwitchEndpointModal = lazyModal(() =>
+  import('../switch-endpoint-modal').then((m) => m.SwitchEndpointModal),
+);
 
 interface TopNavigationProps {
   isMobile: boolean;
@@ -306,7 +311,7 @@ export default function TopNavigation({
               `theme:${themeMode}`,
             ]}
             onLanguageChange={(language) => {
-              void i18n.changeLanguage(language);
+              changeLanguage(language);
             }}
             onThemeChange={setThemeMode}
             onOpenEndpointModal={() => setEndpointModalOpen(true)}

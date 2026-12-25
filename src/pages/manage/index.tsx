@@ -7,7 +7,7 @@ import './manage.css';
 
 import { AppDetailHeader } from '@/components/app-detail-header';
 import { AppDrawerLayout } from '@/components/app-drawer';
-import { useAppSettingsModal } from '@/components/app-settings-modal';
+import { useAppSettingsModal } from '@/components/use-app-settings-modal';
 import { appViewPath, rootRouterPath, router } from '@/router';
 import { useAppWorkspaceList } from '@/utils/app-workspace';
 import { useApp, useWorkspacePermissions } from '@/utils/hooks';

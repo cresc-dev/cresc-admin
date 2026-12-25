@@ -23,7 +23,6 @@ import {
 import { type Dispatch, type SetStateAction, useMemo, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { Link } from 'react-router-dom';
-import i18n from '@/i18n';
 import { rootRouterPath } from '@/router';
 import {
   useDeletePackage,
@@ -432,6 +431,10 @@ const Item = ({
   const { appId } = useManageContext();
   const deletePackage = useDeletePackage();
   const [editing, setEditing] = useState(false);
+  const status = {
+    paused: t('package_list.status_map_paused'),
+    expired: t('package_list.status_map_expired'),
+  };
   const hasMetricWarning =
     warnings.timestamps.length > 0 || warnings.hashes.length > 0;
   return (
@@ -519,8 +522,4 @@ const Item = ({
       )}
     </div>
   );
-};
-const status = {
-  paused: i18n.t('package_list.status_map_paused'),
-  expired: i18n.t('package_list.status_map_expired'),
 };

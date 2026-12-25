@@ -1,6 +1,7 @@
 import { afterEach, beforeEach, expect, test } from 'bun:test';
 import { cleanup, render, screen } from '@testing-library/react';
-import i18n from '@/i18n';
+import '@/i18n';
+import { switchLanguage } from '@/i18n/catalogs';
 import en from '@/i18n/locales/en.json';
 import { localToday } from '@/utils/timezone';
 import { insightToday } from './logic';
@@ -39,7 +40,7 @@ const roundedWindow = (): ObservationWindow => ({
 });
 
 beforeEach(async () => {
-  await i18n.changeLanguage('en');
+  await switchLanguage('en');
 });
 afterEach(cleanup);
 

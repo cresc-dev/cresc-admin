@@ -8,7 +8,7 @@ const jsDir = join(process.cwd(), 'dist/static/js');
 const KB = 1024;
 const LIMITS = {
   // Every JS file loaded synchronously on first paint (index + lib-* + shared vendor)
-  initialTotal: 1400 * KB,
+  initialTotal: 1150 * KB,
   // A single on-demand chunk (the largest is the G2 chart library, ~1.5MB)
   asyncChunk: 1600 * KB,
   // All JS combined

@@ -824,6 +824,7 @@
     "last_operation": "最近操作时间",
     "dormant_marked_at": "系统标记休眠时间",
     "view": "查看",
+    "more_actions": "更多操作",
     "delete": "删除",
     "user_deleted": "已删除 {{email}}",
     "delete_confirm_title": "删除用户 {{email}}?",

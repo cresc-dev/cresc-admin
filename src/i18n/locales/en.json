@@ -824,6 +824,7 @@
     "last_operation": "Last Operation",
     "dormant_marked_at": "Dormant Marked At",
     "view": "View",
+    "more_actions": "More actions",
     "delete": "Delete",
     "user_deleted": "Deleted {{email}}",
     "delete_confirm_title": "Delete user {{email}}?",

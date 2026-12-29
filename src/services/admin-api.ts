@@ -338,7 +338,16 @@ export const adminApi = {
     request<AdminApp>('put', `/admin/apps/${id}`, data),
   getUserDetail: (id: number) =>
     request<{
-      user: AdminUser & { createdAt: string; updatedAt: string };
+      user: AdminUser & {
+        createdAt: string;
+        updatedAt: string;
+        /** Last lapsed plan with a custom quota; absent on older servers. */
+        expiredPlan?: {
+          tier: string;
+          tierExpiresAt: string;
+          quota: Quota;
+        } | null;
+      };
       activity: {
         lastOperationAt: string | null;
         dormantMarkedAt: string | null;

@@ -9,6 +9,7 @@ import {
   Space,
   Spin,
   Table,
+  Typography,
 } from 'antd';
 import { useTranslation } from 'react-i18next';
 import { Link } from 'react-router-dom';
@@ -251,6 +252,42 @@ export const UserDetailDrawer = ({
                 {detail.quotaDetail.limit.package} pkg
               </Descriptions.Item>
             </Descriptions>
+
+            {detail.user.expiredPlan && (
+              <Descriptions
+                title={translate(
+                  'admin_users.expired_plan',
+                  'Custom Plan Before Expiry',
+                )}
+                bordered
+                column={isMobile ? 1 : 2}
+              >
+                <Descriptions.Item
+                  label={translate('admin_users.col_tier', 'Tier')}
+                >
+                  {detail.user.expiredPlan.tier}
+                </Descriptions.Item>
+                <Descriptions.Item
+                  label={translate('admin_users.col_tier_expires', 'Expiry')}
+                >
+                  {formatDateTime(detail.user.expiredPlan.tierExpiresAt)}
+                </Descriptions.Item>
+                <Descriptions.Item
+                  label={translate(
+                    'admin_users.col_custom_quota',
+                    'Custom Quota',
+                  )}
+                  span={2}
+                >
+                  <Typography.Paragraph
+                    copyable
+                    className="mb-0! whitespace-pre-wrap font-mono text-xs"
+                  >
+                    {JSON.stringify(detail.user.expiredPlan.quota, null, 2)}
+                  </Typography.Paragraph>
+                </Descriptions.Item>
+              </Descriptions>
+            )}
 
             <div>
               <div

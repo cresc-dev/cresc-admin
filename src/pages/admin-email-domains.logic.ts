@@ -40,6 +40,30 @@ export const emptyDomain = (domain: string): AdminEmailDomain => ({
   protected: false,
 });
 
+/** Domains that can be purged: blocked, with suspended users */
+export const purgeable = (
+  row: Pick<AdminEmailDomain, 'blocked' | 'protected' | 'suspended'>,
+) => row.blocked && !row.protected && row.suspended > 0;
+
+/**
+ * The server deletes one small batch per call. Repeat until none remain, or
+ * stop when a batch deletes nothing
+ */
+export const purgeAll = async (
+  purgeBatch: () => Promise<{ deleted: number; remaining: number }>,
+  onProgress?: (deleted: number) => void,
+) => {
+  let deleted = 0;
+  for (;;) {
+    const result = await purgeBatch();
+    deleted += result.deleted;
+    onProgress?.(deleted);
+    if (result.remaining <= 0 || result.deleted === 0) {
+      return { deleted, remaining: result.remaining };
+    }
+  }
+};
+
 export const blockReasonLabel = (
   reason: string | undefined,
   t: (key: string) => string,

@@ -1,5 +1,6 @@
 import {
   CheckCircleOutlined,
+  DeleteOutlined,
   SearchOutlined,
   StopOutlined,
   TeamOutlined,
@@ -46,6 +47,8 @@ import {
   emptyDomain,
   FILTER_KEYS,
   normalizeDomain,
+  purgeable,
+  purgeAll,
   SORTABLE_COLUMNS,
 } from './admin-email-domains.logic';
 
@@ -83,6 +86,13 @@ export const Component = () => {
   );
   // Whether a block also suspends users / an unblock also restores them
   const [includeUsers, setIncludeUsers] = useState(true);
+  const [selected, setSelected] = useState<string[]>([]);
+  const [purgeTarget, setPurgeTarget] = useState<{
+    domains: string[];
+    matched: number;
+    sample: string[];
+  } | null>(null);
+  const [purgedCount, setPurgedCount] = useState(0);
 
   const { data, isFetching, isPlaceholderData } = useQuery({
     queryKey: [
@@ -141,8 +151,43 @@ export const Component = () => {
         }),
       );
       setUnblockTarget(null);
+      setSelected((keys) => keys.filter((key) => key !== result.domain));
     },
     onSettled: refresh,
+  });
+
+  const purgePreviewMutation = useMutation({
+    mutationFn: (domains: string[]) =>
+      adminApi.previewEmailDomainPurge(domains),
+    onSuccess: ({ matched, sample }, domains) => {
+      if (matched === 0) {
+        message.info(t('admin_email_domains.purge_none'));
+        return;
+      }
+      setPurgedCount(0);
+      setPurgeTarget({ domains, matched, sample });
+    },
+  });
+
+  const purgeMutation = useMutation({
+    mutationFn: (domains: string[]) =>
+      purgeAll(() => adminApi.purgeEmailDomains(domains), setPurgedCount),
+    onSuccess: ({ deleted, remaining }) => {
+      if (remaining > 0) {
+        message.warning(
+          t('admin_email_domains.purge_partial', { count: deleted, remaining }),
+        );
+      } else {
+        message.success(
+          t('admin_email_domains.purge_done', { count: deleted }),
+        );
+        setSelected([]);
+      }
+    },
+    onSettled: () => {
+      setPurgeTarget(null);
+      refresh();
+    },
   });
 
   // Look a typed domain up first so it gets the same confirmation as a row
@@ -356,20 +401,38 @@ export const Component = () => {
     >
       <TablePanel
         toolbar={
-          <Input
-            placeholder={t('admin_email_domains.search_placeholder')}
-            prefix={<SearchOutlined />}
-            value={searchInput}
-            onChange={(event) => setSearchInput(event.target.value)}
-            allowClear
-            className="w-full md:w-72"
-          />
+          <>
+            <Input
+              placeholder={t('admin_email_domains.search_placeholder')}
+              prefix={<SearchOutlined />}
+              value={searchInput}
+              onChange={(event) => setSearchInput(event.target.value)}
+              allowClear
+              className="w-full md:w-72"
+            />
+            {selected.length > 0 && (
+              <Button
+                danger
+                icon={<DeleteOutlined />}
+                loading={purgePreviewMutation.isPending}
+                onClick={() => purgePreviewMutation.mutate(selected)}
+              >
+                {t('admin_email_domains.purge', { count: selected.length })}
+              </Button>
+            )}
+          </>
         }
       >
         <Table
           dataSource={data?.data ?? []}
           columns={columns}
           rowKey="domain"
+          rowSelection={{
+            selectedRowKeys: selected,
+            preserveSelectedRowKeys: true,
+            onChange: (keys) => setSelected(keys as string[]),
+            getCheckboxProps: (row) => ({ disabled: !purgeable(row) }),
+          }}
           loading={isFetching}
           size={isMobile ? 'small' : 'middle'}
           onChange={handleTableChange}
@@ -445,6 +508,49 @@ export const Component = () => {
               users: includeUsers && suspendable > 0,
             });
           }
+        }}
+      />
+
+      <DangerousConfirmModal
+        open={purgeTarget !== null}
+        title={t('admin_email_domains.purge_title', {
+          count: purgeTarget?.matched,
+        })}
+        description={
+          <div className="flex flex-col gap-2">
+            <div>{t('admin_email_domains.purge_desc')}</div>
+            <div className="max-h-24 overflow-y-auto break-all">
+              {t('admin_email_domains.purge_domains', {
+                domains: purgeTarget?.domains.join(', '),
+              })}
+            </div>
+            <div className="max-h-32 overflow-y-auto break-all text-gray-500 text-xs">
+              {t('admin_email_domains.purge_sample', {
+                emails: purgeTarget?.sample.join(', '),
+              })}
+            </div>
+            {purgeMutation.isPending && (
+              <div>
+                {t('admin_email_domains.purge_progress', {
+                  count: purgedCount,
+                  total: purgeTarget?.matched,
+                })}
+              </div>
+            )}
+          </div>
+        }
+        // Deletion is irreversible, so the user count has to be typed
+        expectedConfirmText={
+          purgeTarget ? String(purgeTarget.matched) : undefined
+        }
+        dangerButtonText={t('admin_email_domains.purge_confirm')}
+        cancelButtonText={t('admin_email_domains.cancel')}
+        loading={purgeMutation.isPending}
+        onCancel={() => {
+          if (!purgeMutation.isPending) setPurgeTarget(null);
+        }}
+        onConfirm={() => {
+          if (purgeTarget) purgeMutation.mutate(purgeTarget.domains);
         }}
       />
 

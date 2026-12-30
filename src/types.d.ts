@@ -72,6 +72,8 @@ interface AdminUser {
   name: string;
   status: 'normal' | 'unverified' | 'dormant' | 'suspended' | null;
   suspended?: boolean;
+  /** Suspended with the updates of all its apps stopped as well */
+  updatesStopped?: boolean;
   tier: string;
   tierExpiresAt?: string | null;
   quota?: Quota | null;
@@ -143,6 +145,9 @@ interface AdminApp {
   status: string | null;
   createdAt?: string;
   updatedAt?: string;
+  /** When and why the platform blocked the app, null when it did not; unrelated to the owner's own pause (status) */
+  blockedAt?: string | null;
+  blockReason?: string | null;
 }
 
 interface AdminVersion {
@@ -203,6 +208,8 @@ interface App {
   name: string;
   platform: 'android' | 'ios' | 'harmony';
   status?: 'normal' | 'paused' | null;
+  /** Blocked by the platform: no updates, uploads, publishing or transfers; the owner cannot lift it */
+  blocked?: boolean;
   checkCount?: number;
   downloadUrl?: string;
   appKey?: string;

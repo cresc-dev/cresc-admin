@@ -14,7 +14,7 @@ export const SORTABLE_COLUMNS = new Set([
 ]);
 
 const PLATFORM_VALUES = ['ios', 'android', 'harmony'];
-const STATUS_VALUES = ['normal', 'paused'];
+const STATUS_VALUES = ['normal', 'paused', 'blocked'];
 
 // Header filter columns; values are mirrored into same-named URL params
 export const FILTER_KEYS = ['platform', 'status', 'userId'] as const;

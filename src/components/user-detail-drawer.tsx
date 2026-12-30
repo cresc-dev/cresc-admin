@@ -153,13 +153,20 @@ export const UserDetailDrawer = ({
                       detail.user.suspended,
                     ).badge
                   }
-                  text={
+                  text={[
                     statusMeta(
                       detail.user.status,
                       (key) => translate(key, key),
                       detail.user.suspended,
-                    ).label
-                  }
+                    ).label,
+                    detail.user.updatesStopped &&
+                      translate(
+                        'admin_users.updates_stopped_label',
+                        'Updates stopped',
+                      ),
+                  ]
+                    .filter(Boolean)
+                    .join(' · ')}
                 />
               </Descriptions.Item>
               <Descriptions.Item

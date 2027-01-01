@@ -4,6 +4,7 @@ import type {
   AppTrafficResponse,
   VersionFunnelResponse,
 } from '@/pages/app-insights/types';
+import type { RollbackDiagnosisResponse } from '@/pages/version-health-diagnosis.logic';
 import { queryClient } from '@/utils/queryClient';
 import request from './request';
 
@@ -467,6 +468,15 @@ export const api = {
     request<VersionFunnelResponse>(
       'get',
       `/metrics/app/versions?appKey=${encodeURIComponent(params.appKey)}&days=${params.days}`,
+      undefined,
+      { suppressErrorToast: true },
+    ),
+  // Possible causes of elevated rollback rates. Older servers answer 404, in
+  // which case the page simply shows no causes.
+  getRollbackDiagnosis: (params: { appKey: string; days: number }) =>
+    request<RollbackDiagnosisResponse>(
+      'get',
+      `/metrics/app/rollback-diagnosis?appKey=${encodeURIComponent(params.appKey)}&days=${params.days}`,
       undefined,
       { suppressErrorToast: true },
     ),

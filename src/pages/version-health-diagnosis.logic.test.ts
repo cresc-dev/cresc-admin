@@ -97,11 +97,14 @@ describe('readFindings', () => {
         finding('CONCENTRATED', 'likely', 'info', {
           dimension: 'carrier',
           value: 'x',
-          count: 1,
-          total: 1,
-          share: 1,
           basis: 'events',
         }),
+        finding('CONCENTRATED', 'likely', 'info', {
+          dimension: 'os',
+          value: 'x',
+          basis: 'samples',
+        }),
+        finding('JS_ERRORS_NOT_FULLY_CHECKED', 'possible'),
         finding('NATIVE_DEPS_CHANGED', 'likely', 'info', { changes: [] }),
         finding('JS_FATAL_ERRORS', 'likely', 'info', { issues: null }),
       ]),
@@ -133,10 +136,9 @@ describe('readFindings', () => {
     const os = {
       dimension: 'os',
       value: 'android 36',
-      count: 9,
-      total: 10,
-      share: 0.9,
       basis: 'events',
+      rollbackRate: 0.5,
+      rollbackRateElsewhere: 0.1,
     };
     expect(
       readFindings([
@@ -144,10 +146,29 @@ describe('readFindings', () => {
         finding('CONCENTRATED', 'likely', 'info', os),
         finding('CONCENTRATED', 'possible', 'info', {
           ...os,
-          basis: 'samples',
+          value: 'android 35',
         }),
       ]).map((item) => item.certainty),
     ).toEqual(['likely', 'possible']);
+  });
+
+  test('reads both rollback rates or neither', () => {
+    const read = (rates: Record<string, unknown>) =>
+      readFindings([
+        finding('CONCENTRATED', 'possible', 'info', {
+          dimension: 'os',
+          value: 'android 36',
+          basis: 'events',
+          ...rates,
+        }),
+      ]).map((item) => item.params);
+    const scope = { dimension: 'os', value: 'android 36' };
+    expect(read({ rollbackRate: 1, rollbackRateElsewhere: 0 })).toEqual([
+      { ...scope, rates: { here: 1, elsewhere: 0 } },
+    ] as any);
+    expect(read({ rollbackRate: 1 })).toEqual([
+      { ...scope, rates: null },
+    ] as any);
   });
 
   test('unknown severity and certainty fall back to the weakest', () => {

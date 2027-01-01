@@ -36,7 +36,7 @@ export interface RollbackDiagnosisResponse {
   truncated?: boolean;
 }
 
-const CONCENTRATION_DIMENSIONS = ['package', 'os', 'rn', 'sdk'] as const;
+const CONCENTRATION_DIMENSIONS = ['package', 'os'] as const;
 export type ConcentrationDimension = (typeof CONCENTRATION_DIMENSIONS)[number];
 
 export interface DependencyChange {
@@ -63,13 +63,22 @@ interface FindingParams {
   CONCENTRATED: {
     dimension: ConcentrationDimension;
     value: string;
-    count: number;
-    total: number;
-    share: number;
-    basis: 'events' | 'samples';
+    /**
+     * Rollbacks among rollbacks and activations, for this value and for all
+     * others together. The server's count and share are left out: they can be
+     * low for a bad value, so they would read as evidence against it. Null
+     * when the server sent no rates.
+     */
+    rates: { here: number; elsewhere: number } | null;
   };
   NATIVE_DEPS_CHANGED: { changes: DependencyChange[]; total: number };
-  JS_FATAL_ERRORS: { issues: FatalIssue[]; total: number };
+  JS_FATAL_ERRORS: {
+    issues: FatalIssue[];
+    total: number;
+    /** Older issues were not read, so there may be more than total */
+    totalIsMinimum: boolean;
+  };
+  JS_ERRORS_NOT_FULLY_CHECKED: { checked: number };
   NO_JS_ERROR_RECEIVED: Record<string, never>;
 }
 
@@ -137,21 +146,17 @@ const PARAM_READERS: {
       (item) => item === params.dimension,
     );
     const value = text(params.value);
-    const count = number(params.count);
-    const total = number(params.total);
-    const share = number(params.share);
-    const basis =
-      params.basis === 'events' || params.basis === 'samples'
-        ? params.basis
-        : null;
-    return dimension &&
-      value &&
-      basis &&
-      count !== null &&
-      total !== null &&
-      share !== null
-      ? { dimension, value, count, total, share, basis }
-      : null;
+    // Counts of another basis would need other words
+    if (!dimension || !value || params.basis !== 'events') {
+      return null;
+    }
+    const here = number(params.rollbackRate);
+    const elsewhere = number(params.rollbackRateElsewhere);
+    return {
+      dimension,
+      value,
+      rates: here !== null && elsewhere !== null ? { here, elsewhere } : null,
+    };
   },
   NATIVE_DEPS_CHANGED: (params) => {
     const changes = list(params.changes).flatMap((item) => {
@@ -185,8 +190,16 @@ const PARAM_READERS: {
           ];
     });
     return issues.length > 0
-      ? { issues, total: number(params.total) ?? issues.length }
+      ? {
+          issues,
+          total: number(params.total) ?? issues.length,
+          totalIsMinimum: params.totalIsMinimum === true,
+        }
       : null;
+  },
+  JS_ERRORS_NOT_FULLY_CHECKED: (params) => {
+    const checked = number(params.checked);
+    return checked !== null && checked > 0 ? { checked } : null;
   },
   NO_JS_ERROR_RECEIVED: () => ({}),
 };

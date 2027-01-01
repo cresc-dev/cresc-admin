@@ -18,6 +18,7 @@ const RELEASES = [
   { version: '3.8.0', packageVersion: '7.3.2' },
   { version: '3.7.2', packageVersion: '7.4.0' },
   { version: '3.9.0', packageVersion: '8.0.0' },
+  { version: '3.7.2', packageVersion: '8.0.0' },
 ] as const;
 
 const apps: App[] = [
@@ -61,7 +62,7 @@ function buildSeries() {
         9,
         index % 7 === 0 ? 1 : 0,
         1,
-        index > 17 ? 2 : 0,
+        index > 17 ? 4 : 0,
         9,
       ]);
     }
@@ -76,7 +77,12 @@ function buildSeries() {
     }
     appendCounts(data, 2, [8, index % 11 === 0 ? 1 : 0, 0, 0, 9]);
     if (index >= 12) {
-      appendCounts(data, 3, [8, 0, 0, 5, 3, 14, 1]);
+      appendCounts(data, 3, [8, 0, 0, 5, 3]);
+    }
+    // A bundle for another React Native version: it never starts, and most
+    // devices are no longer offered it
+    if (index >= 14) {
+      appendCounts(data, 4, [3, 0, 0, 3, 0, 14, 1]);
     }
     return {
       time: new Date(now.getTime() - (23 - index) * 3_600_000).toISOString(),
@@ -138,13 +144,87 @@ function buildErrorIssues(): ClientErrorIssueDetail[] {
       rawStack:
         'Invariant Violation: "main" has not been registered\n    at runApplication (index.android.bundle:1:55210)',
     },
+    {
+      ...common,
+      id: 9003,
+      errorName: 'ReferenceError',
+      message: "Property 'featureFlags' doesn't exist",
+      fatal: true,
+      occurrenceCount: 2,
+      os: 'android 36',
+      lastSeenAt: hoursAgo(5),
+      fingerprint: 'mock-fingerprint-9003',
+      rawStack:
+        "ReferenceError: Property 'featureFlags' doesn't exist\n    at setup (index.android.bundle:1:77104)",
+    },
   ];
 }
 
-// Totals match buildSeries. 3.9.0 shows most findings, 3.8.0 the old SDK
-// case and, on 7.3.2, a row whose only finding is newer than this console.
+// Name, version in the native package, version in the 3.9.0 bundle; in the
+// server's order, probable native modules first.
+const DEPENDENCY_CHANGES: [string, string | null, string | null][] = [
+  ['@react-native-async-storage/async-storage', '2.1.0', '2.2.0'],
+  ['expo-image', '2.0.7', '2.4.0'],
+  ['react-native-gesture-handler', '2.24.0', '2.28.0'],
+  ['react-native-maps', '1.20.1', '1.26.0'],
+  ['react-native-mmkv', null, '4.1.0'],
+  ['react-native-screens', '4.10.0', '4.16.0'],
+  ['react-native-sound', '0.11.2', null],
+  ['axios', '1.8.4', '1.12.0'],
+  ['dayjs', '1.11.13', '1.11.18'],
+  ['lodash', '4.17.20', '4.17.21'],
+];
+
+/**
+ * Counts match buildSeries, and the findings follow the server's rules and
+ * order (cresc-go internal/rollbackdiagnosis): JavaScript errors belong to a
+ * version, so both packages of 3.8.0 show the same finding.
+ */
 function buildRollbackDiagnosis(days: number) {
   const today = cstDate(0);
+  const rate = (rollbacks: number, activations: number) =>
+    rollbacks / (rollbacks + activations);
+  const possible = (code: string, severity: string, params: object = {}) => ({
+    code,
+    severity,
+    certainty: 'possible',
+    params,
+  });
+  // [rollbacks, activations] of the value and of all others together
+  const concentrated = (
+    dimension: 'package' | 'os',
+    value: string,
+    here: [number, number],
+    elsewhere: [number, number],
+  ) =>
+    possible('CONCENTRATED', 'info', {
+      dimension,
+      value,
+      count: here[0],
+      total: here[0] + elsewhere[0],
+      share: here[0] / (here[0] + elsewhere[0]),
+      basis: 'events',
+      rollbackRate: rate(...here),
+      rollbackRateElsewhere: rate(...elsewhere),
+    });
+  const version = (
+    hash: string,
+    name: string,
+    packageVersion: string,
+    rollbacks: number,
+    activations: number,
+    findings: object[],
+  ) => ({
+    hash,
+    name,
+    packageVersion,
+    rollbacks,
+    activations,
+    rollbackRate: rate(rollbacks, activations),
+    // At most 20 samples are kept per version and day
+    sampled: Math.min(rollbacks, 20),
+    findings,
+  });
   return {
     window: {
       timezone: 'Asia/Singapore',
@@ -157,128 +237,57 @@ function buildRollbackDiagnosis(days: number) {
       partialDay: true,
     },
     versions: [
-      {
-        hash: HASH_C,
-        name: '3.9.0',
-        packageVersion: '8.0.0',
-        rollbacks: 60,
-        activations: 36,
-        rollbackRate: 0.625,
-        sampled: 20,
-        findings: [
-          {
-            code: 'NATIVE_DEPS_CHANGED',
-            severity: 'warning',
-            certainty: 'possible',
-            params: {
-              changes: [
-                {
-                  name: 'react-native-maps',
-                  packageVersion: '1.20.1',
-                  bundleVersion: '1.26.0',
-                },
-                {
-                  name: 'react-native-mmkv',
-                  packageVersion: null,
-                  bundleVersion: '4.1.0',
-                },
-              ],
-              total: 5,
-            },
+      version(HASH_C, '3.9.0', '8.0.0', 60, 36, [
+        possible('JS_FATAL_ERRORS', 'error', {
+          issues: buildErrorIssues().map((issue) => ({
+            id: issue.id,
+            errorName: issue.errorName,
+            message: issue.message,
+            count: issue.occurrenceCount,
+          })),
+          total: 5,
+          totalIsMinimum: true,
+        }),
+        concentrated('os', 'android 36', [50, 16], [10, 20]),
+        possible('NATIVE_DEPS_CHANGED', 'warning', {
+          changes: DEPENDENCY_CHANGES.map(
+            ([name, packageVersion, bundleVersion]) => ({
+              name,
+              packageVersion,
+              bundleVersion,
+            }),
+          ),
+          total: 12,
+        }),
+      ]),
+      version(HASH_B, '3.7.2', '8.0.0', 30, 0, [
+        {
+          code: 'BUNDLE_FOR_OTHER_PACKAGE',
+          severity: 'error',
+          certainty: 'likely',
+          params: {
+            bundleBytecode: 96,
+            packageBytecode: 99,
+            bundleRN: '0.80.2',
+            packageRN: '0.88.1',
           },
-          {
-            code: 'CONCENTRATED',
-            severity: 'info',
-            certainty: 'possible',
-            params: {
-              dimension: 'os',
-              value: 'android 36',
-              count: 49,
-              total: 60,
-              share: 0.817,
-              basis: 'events',
-            },
-          },
-          {
-            code: 'JS_FATAL_ERRORS',
-            severity: 'error',
-            certainty: 'likely',
-            params: {
-              issues: buildErrorIssues().map((issue) => ({
-                id: issue.id,
-                errorName: issue.errorName,
-                message: issue.message,
-                count: issue.occurrenceCount,
-              })),
-              total: 4,
-            },
-          },
-          {
-            code: 'BUNDLE_FOR_OTHER_PACKAGE',
-            severity: 'error',
-            certainty: 'likely',
-            params: {
-              bundleBytecode: 96,
-              packageBytecode: 99,
-              bundleRN: '0.80.2',
-              packageRN: '0.88.1',
-            },
-          },
-        ],
-      },
-      {
-        hash: HASH_A,
-        name: '3.8.0',
-        packageVersion: '7.4.0',
-        rollbacks: 12,
-        activations: 90,
-        rollbackRate: 0.118,
-        sampled: 12,
-        findings: [
-          {
-            code: 'SDK_FALSE_ROLLBACK',
-            severity: 'warning',
-            certainty: 'likely',
-            params: { sdkVersion: '10.58.1', fixedIn: '10.62.3' },
-          },
-          {
-            code: 'CONCENTRATED',
-            severity: 'info',
-            certainty: 'possible',
-            params: {
-              dimension: 'sdk',
-              value: '10.58.1',
-              count: 11,
-              total: 12,
-              share: 0.917,
-              basis: 'samples',
-            },
-          },
-          {
-            code: 'NO_JS_ERROR_RECEIVED',
-            severity: 'info',
-            certainty: 'possible',
-            params: {},
-          },
-        ],
-      },
-      {
-        hash: HASH_A,
-        name: '3.8.0',
-        packageVersion: '7.3.2',
-        rollbacks: 1,
-        activations: 30,
-        rollbackRate: 0.032,
-        sampled: 1,
-        findings: [
-          {
-            code: 'FUTURE_CODE',
-            severity: 'info',
-            certainty: 'possible',
-            params: {},
-          },
-        ],
-      },
+        },
+        possible('JS_ERRORS_NOT_FULLY_CHECKED', 'info', { checked: 2_000 }),
+        concentrated('package', '8.0.0', [30, 0], [0, 216]),
+      ]),
+      version(HASH_A, '3.8.0', '7.4.0', 24, 90, [
+        possible('SDK_FALSE_ROLLBACK', 'warning', {
+          sdkVersion: '10.58.1',
+          fixedIn: '10.62.3',
+        }),
+        possible('NO_JS_ERROR_RECEIVED', 'info'),
+        concentrated('package', '7.4.0', [24, 90], [1, 30]),
+      ]),
+      version(HASH_A, '3.8.0', '7.3.2', 1, 30, [
+        possible('NO_JS_ERROR_RECEIVED', 'info'),
+        // Newer than this console, which leaves it out
+        possible('FUTURE_CODE', 'info'),
+      ]),
     ],
     truncated: false,
   };
@@ -419,15 +428,15 @@ function buildBreakdownDays(days: number) {
         },
         {
           type: 'blocked_incompatible',
-          hash: HASH_C,
-          name: '3.9.0',
+          hash: HASH_B,
+          name: '3.7.2',
           os: 'android',
           count: n(160),
         },
         {
           type: 'incompatible_bundle',
-          hash: HASH_C,
-          name: '3.9.0',
+          hash: HASH_B,
+          name: '3.7.2',
           os: 'android',
           count: n(12),
         },

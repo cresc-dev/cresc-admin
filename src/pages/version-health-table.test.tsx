@@ -74,27 +74,97 @@ const fromMock = async () => mockOf('/metrics/app/rollback-diagnosis?days=7');
 const causeTexts = () =>
   screen.getAllByTestId('rollback-cause').map((item) => item.textContent ?? '');
 
+const open = async (version: string, packageVersion: string) =>
+  fireEvent.click(
+    await screen.findByLabelText(
+      `Possible causes for ${version} on native package ${packageVersion}`,
+    ),
+  );
+/** The mock's answer with other findings for 3.9.0 */
+const withFindings = (findings: unknown[]) => async () => {
+  const response = await fromMock();
+  const first = response.versions[0];
+  return { ...response, versions: [{ ...first, findings }] };
+};
+
 test('an elevated row opens to its causes, likely ones first', async () => {
   show(fromMock);
-  // 3.9.0, 3.8.0 on two packages; 3.7.2 has no rollbacks
-  const links = await screen.findAllByText(copy.causes);
-  expect(links).toHaveLength(3);
+  // Not 3.7.2 on 7.4.0, which has no rollbacks
+  expect(await screen.findAllByText(copy.causes)).toHaveLength(4);
   expect(screen.queryByTestId('rollback-cause')).toBeNull();
 
-  fireEvent.click(links[0]!);
+  await open('3.7.2', '8.0.0');
   const causes = causeTexts();
-  expect(causes).toHaveLength(4);
+  expect(causes).toHaveLength(3);
+  expect(causes[0]).toContain(copy.cause_bundle_title);
+  expect(causes[0]).toContain('update 96, native package 99');
+  expect(causes[1]).toContain(copy.cause_js_partial_title);
+  expect(causes[1]).toContain('newest 2,000 JavaScript error issues');
+  expect(causes[2]).toContain(copy.cause_concentrated_title);
+  expect(causes[2]).toContain('100.0% here, 0.0% on the rest');
+});
+
+test('the more severe of equally possible causes comes first', async () => {
+  show(fromMock);
+  await open('3.9.0', '8.0.0');
+  const causes = causeTexts();
+  expect(causes).toHaveLength(3);
   expect(causes[0]).toContain(copy.cause_js_title);
-  expect(causes[0]).toContain('2 more not listed');
-  expect(causes[1]).toContain(copy.cause_bundle_title);
-  expect(causes[1]).toContain('update 96, native package 99');
-  expect(causes[2]).toContain(copy.cause_deps_title);
-  expect(causes[3]).toContain('49 of 60 rollbacks (81.7%)');
+  expect(causes[0]).toContain('At least 2 more not listed');
+  expect(causes[1]).toContain(copy.cause_deps_title);
+  expect(causes[1]).toContain('2 more not listed');
+  expect(causes[2]).toContain('system android 36');
+  expect(causes[2]).toContain('75.8% here, 33.3% on the rest');
+});
+
+test('a higher rollback rate is never told as a count or a majority', async () => {
+  show(
+    withFindings([
+      {
+        code: 'CONCENTRATED',
+        severity: 'info',
+        certainty: 'possible',
+        params: {
+          dimension: 'package',
+          value: '8.0.0',
+          count: 25,
+          total: 91,
+          share: 0.275,
+          basis: 'events',
+        },
+      },
+    ]),
+  );
+  await open('3.9.0', '8.0.0');
+  // This server sent no rates: the sentence stands without numbers
+  const [cause] = causeTexts();
+  expect(cause).toContain('rollback rate on native package 8.0.0');
+  expect(/25|91|27\.5|most|undefined|NaN|-%/.test(cause!)).toBe(false);
+});
+
+test('a total that is a minimum says so even when every issue is listed', async () => {
+  const fatal = (totalIsMinimum?: boolean) => ({
+    code: 'JS_FATAL_ERRORS',
+    severity: 'error',
+    certainty: 'possible',
+    params: {
+      issues: [{ id: 1, errorName: 'Error', message: 'a', count: 1 }],
+      total: 1,
+      totalIsMinimum,
+    },
+  });
+  show(withFindings([fatal(true)]));
+  await open('3.9.0', '8.0.0');
+  expect(causeTexts()[0]).toContain(copy.cause_js_maybe_more);
+  cleanup();
+  show(withFindings([fatal()]));
+  await open('3.9.0', '8.0.0');
+  expect(causeTexts()[0]).not.toContain('more');
 });
 
 test('a fatal error opens the error details', async () => {
   show(fromMock);
-  fireEvent.click((await screen.findAllByText(copy.causes))[0]!);
+  await open('3.9.0', '8.0.0');
   fireEvent.click(
     screen.getByText("TypeError: Cannot read property 'locale' of undefined"),
   );
@@ -102,20 +172,22 @@ test('a fatal error opens the error details', async () => {
   expect(api.getClientError).toHaveBeenCalledWith(201, 9001);
 });
 
-test('samples are named as such and a missing JS error is not called native', async () => {
+test('a missing JS error is not called native', async () => {
   show(fromMock);
-  fireEvent.click((await screen.findAllByText(copy.causes))[1]!);
+  await open('3.8.0', '7.4.0');
   const causes = causeTexts();
   expect(causes[0]).toContain('10.58.1; fixed in 10.62.3');
-  expect(causes[1]).toContain('11 of 12 sampled rollbacks');
-  expect(causes[1]).toContain('not a full count');
-  expect(causes[2]).toContain('does not point to native code');
-  expect(causes[2]).not.toContain('crash');
+  expect(causes[1]).toContain('does not point to native code');
+  expect(causes[1]).not.toContain('crash');
 });
 
 test('a row with only unknown findings says that no clue was found', async () => {
-  show(fromMock);
-  fireEvent.click((await screen.findAllByText(copy.causes))[2]!);
+  show(
+    withFindings([
+      { code: 'FUTURE_CODE', severity: 'info', certainty: 'possible' },
+    ]),
+  );
+  await open('3.9.0', '8.0.0');
   expect(screen.queryByTestId('rollback-cause')).toBeNull();
   expect(screen.getByText(copy.cause_none)).not.toBeNull();
 });
@@ -124,8 +196,8 @@ test('blocked updates have their own column outside the failure colour', async (
   show(fromMock);
   await screen.findAllByText(copy.causes);
   expect(screen.getAllByText(copy.blocked).length).toBeGreaterThan(0);
-  // (14 + 1) in each of 12 hours
-  const cell = screen.getByText('180');
+  // (14 + 1) in each of 10 hours
+  const cell = screen.getByText('150');
   expect(cell.closest('.text-red-500')).toBeNull();
   expect(screen.getByText('60').className).toContain('text-red-500');
   expect(screen.getByText('62.5%')).not.toBeNull();
@@ -133,7 +205,7 @@ test('blocked updates have their own column outside the failure colour', async (
 
 test('causes open in the visible width of the table and can wrap', async () => {
   show(fromMock);
-  fireEvent.click((await screen.findAllByText(copy.causes))[0]!);
+  await open('3.9.0', '8.0.0');
   const cause = screen.getAllByTestId('rollback-cause')[0]!;
   // rc-table adds this sticky wrapper only when a column is fixed
   const wrapper = cause.closest('.ant-table-expanded-row-fixed') as HTMLElement;

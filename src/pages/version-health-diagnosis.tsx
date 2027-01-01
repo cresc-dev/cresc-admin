@@ -31,8 +31,6 @@ const SEVERITY_TONE: Record<FindingSeverity, StatusTone> = {
 const DIMENSION_LABEL_KEY: Record<ConcentrationDimension, string> = {
   package: 'version_health.cause_dimension_package',
   os: 'version_health.cause_dimension_os',
-  rn: 'version_health.cause_dimension_rn',
-  sdk: 'version_health.cause_dimension_sdk',
 };
 
 const DependencyChanges = ({
@@ -76,14 +74,25 @@ const DependencyChanges = ({
 const FatalIssues = ({
   issues,
   total,
+  totalIsMinimum,
   onOpenIssue,
 }: {
   issues: FatalIssue[];
   total: number;
+  totalIsMinimum: boolean;
   /** Absent when the app, and with it the error details, cannot be opened */
   onOpenIssue?: (issueId: number) => void;
 }) => {
   const { t } = useTranslation();
+  const count = total - issues.length;
+  const more =
+    count > 0
+      ? totalIsMinimum
+        ? t('version_health.cause_more_at_least', { count })
+        : t('version_health.cause_more', { count })
+      : totalIsMinimum
+        ? t('version_health.cause_js_maybe_more')
+        : null;
   return (
     <>
       <ul className="m-0 list-none space-y-1 p-0">
@@ -116,8 +125,7 @@ const FatalIssues = ({
       </ul>
       <div className="mt-1 text-text-tertiary text-xs">
         {t('version_health.cause_js_counts')}
-        {total > issues.length &&
-          ` ${t('version_health.cause_more', { count: total - issues.length })}`}
+        {more && ` ${more}`}
       </div>
     </>
   );
@@ -170,21 +178,17 @@ const describeFinding = (
       };
     }
     case 'CONCENTRATED': {
-      const { dimension, value, count, total, share, basis } = finding.params;
+      const { dimension, value, rates } = finding.params;
       const scope = { dimension: t(DIMENSION_LABEL_KEY[dimension]), value };
-      const numbers = {
-        ...scope,
-        count: formatInteger(count),
-        total: formatInteger(total),
-        share: formatPercent(share),
-      };
       return {
         title: t('version_health.cause_concentrated_title'),
         summary: t('version_health.cause_concentrated_summary', scope),
         evidence:
-          basis === 'samples'
-            ? t('version_health.cause_concentrated_samples', numbers)
-            : t('version_health.cause_concentrated_events', numbers),
+          rates &&
+          t('version_health.cause_concentrated_rates', {
+            here: formatPercent(rates.here),
+            elsewhere: formatPercent(rates.elsewhere),
+          }),
         next: t('version_health.cause_concentrated_next', scope),
       };
     }
@@ -203,6 +207,14 @@ const describeFinding = (
         summary: t('version_health.cause_js_summary'),
         evidence: <FatalIssues {...finding.params} onOpenIssue={onOpenIssue} />,
         next: t('version_health.cause_js_next'),
+      };
+    case 'JS_ERRORS_NOT_FULLY_CHECKED':
+      return {
+        title: t('version_health.cause_js_partial_title'),
+        summary: t('version_health.cause_js_partial_summary', {
+          checked: formatInteger(finding.params.checked),
+        }),
+        next: t('version_health.cause_js_partial_next'),
       };
     case 'NO_JS_ERROR_RECEIVED':
       return {

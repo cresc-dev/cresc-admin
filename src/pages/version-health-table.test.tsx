@@ -90,6 +90,7 @@ test('an elevated row opens to its causes, likely ones first', async () => {
   const causes = causeTexts();
   expect(causes).toHaveLength(4);
   expect(causes[0]).toContain(copy.cause_js_title);
+  expect(causes[0]).toContain('2 more not listed');
   expect(causes[1]).toContain(copy.cause_bundle_title);
   expect(causes[1]).toContain('update 96, native package 99');
   expect(causes[2]).toContain(copy.cause_deps_title);

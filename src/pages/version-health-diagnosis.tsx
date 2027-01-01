@@ -63,7 +63,7 @@ const DependencyChanges = ({
       </Suspense>
       {total > changes.length && (
         <div className="mt-1 text-text-tertiary text-xs">
-          {t('version_health.cause_deps_more', {
+          {t('version_health.cause_more', {
             count: total - changes.length,
           })}
         </div>
@@ -74,42 +74,51 @@ const DependencyChanges = ({
 
 const FatalIssues = ({
   issues,
+  total,
   onOpenIssue,
 }: {
   issues: FatalIssue[];
+  total: number;
   /** Absent when the app, and with it the error details, cannot be opened */
   onOpenIssue?: (issueId: number) => void;
 }) => {
   const { t } = useTranslation();
   return (
-    <ul className="m-0 list-none space-y-1 p-0">
-      {issues.map((issue) => {
-        const label = issue.message
-          ? `${issue.errorName}: ${issue.message}`
-          : issue.errorName;
-        return (
-          <li key={issue.id} className="flex max-w-3xl items-baseline gap-2">
-            {onOpenIssue ? (
-              <button
-                type="button"
-                title={label}
-                onClick={() => onOpenIssue(issue.id)}
-                className="min-w-0 cursor-pointer truncate border-0 bg-transparent p-0 text-left text-primary hover:underline"
-              >
-                {label}
-              </button>
-            ) : (
-              <span className="min-w-0 truncate" title={label}>
-                {label}
+    <>
+      <ul className="m-0 list-none space-y-1 p-0">
+        {issues.map((issue) => {
+          const label = issue.message
+            ? `${issue.errorName}: ${issue.message}`
+            : issue.errorName;
+          return (
+            <li key={issue.id} className="flex max-w-3xl items-baseline gap-2">
+              {onOpenIssue ? (
+                <button
+                  type="button"
+                  title={label}
+                  onClick={() => onOpenIssue(issue.id)}
+                  className="min-w-0 cursor-pointer truncate border-0 bg-transparent p-0 text-left text-primary hover:underline"
+                >
+                  {label}
+                </button>
+              ) : (
+                <span className="min-w-0 truncate" title={label}>
+                  {label}
+                </span>
+              )}
+              <span className="shrink-0 text-text-tertiary text-xs tabular-nums">
+                {t('version_health.error_total', { count: issue.count })}
               </span>
-            )}
-            <span className="shrink-0 text-text-tertiary text-xs tabular-nums">
-              {t('version_health.error_total', { count: issue.count })}
-            </span>
-          </li>
-        );
-      })}
-    </ul>
+            </li>
+          );
+        })}
+      </ul>
+      <div className="mt-1 text-text-tertiary text-xs">
+        {t('version_health.cause_js_counts')}
+        {total > issues.length &&
+          ` ${t('version_health.cause_more', { count: total - issues.length })}`}
+      </div>
+    </>
   );
 };
 
@@ -191,12 +200,7 @@ const describeFinding = (
       return {
         title: t('version_health.cause_js_title'),
         summary: t('version_health.cause_js_summary'),
-        evidence: (
-          <FatalIssues
-            issues={finding.params.issues}
-            onOpenIssue={onOpenIssue}
-          />
-        ),
+        evidence: <FatalIssues {...finding.params} onOpenIssue={onOpenIssue} />,
         next: t('version_health.cause_js_next'),
       };
     case 'NO_JS_ERROR_RECEIVED':

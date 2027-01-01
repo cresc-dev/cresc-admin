@@ -210,7 +210,7 @@ function buildRollbackDiagnosis(days: number) {
                 message: issue.message,
                 count: issue.occurrenceCount,
               })),
-              total: 2,
+              total: 4,
             },
           },
           {

@@ -1429,7 +1429,7 @@
     "cause_bundle_bytecode": "Hermes bytecode: update {{bundleBytecode}}, native package {{packageBytecode}}",
     "cause_bundle_next": "check which native packages this version is bound to, and publish an update built with the same React Native version as this package. If the binding is right, check whether the app sets overridePackageVersion; a device may also have asked as its old package right after an app upgrade.",
     "cause_concentrated_title": "Rollbacks are concentrated",
-    "cause_concentrated_summary": "A large part of the rollbacks comes from {{dimension}} {{value}}, so the cause may be specific to it.",
+    "cause_concentrated_summary": "{{dimension}} {{value}} rolls back clearly more often than the rest of this version, so the cause may be specific to it.",
     "cause_concentrated_events": "{{count}} of {{total}} rollbacks ({{share}}), counted from all reports of this version.",
     "cause_concentrated_samples": "{{count}} of {{total}} sampled rollbacks ({{share}}). Only a limited number of reports is sampled, so this is not a full count.",
     "cause_concentrated_next": "test this update on a device with {{dimension}} {{value}}, and compare with one that does not match.",

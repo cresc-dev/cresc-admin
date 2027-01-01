@@ -1429,7 +1429,7 @@
     "cause_bundle_bytecode": "Hermes 字节码：热更包 {{bundleBytecode}}，原生包 {{packageBytecode}}",
     "cause_bundle_next": "检查这个版本绑定了哪些原生包，并用与该原生包相同的 React Native 版本重新构建和发布热更包。如果绑定没有问题，请检查应用是否设置了 overridePackageVersion；设备刚升级安装包后，也可能仍以旧原生包的身份请求过更新。",
     "cause_concentrated_title": "回滚比较集中",
-    "cause_concentrated_summary": "较大一部分回滚集中在同一处（{{dimension}}：{{value}}），原因可能与它有关。",
+    "cause_concentrated_summary": "其中一处（{{dimension}}：{{value}}）的回滚明显多于这个版本的其他设备，原因可能与它有关。",
     "cause_concentrated_events": "{{total}} 次回滚中有 {{count}} 次（{{share}}），按这个版本的全部上报统计。",
     "cause_concentrated_samples": "抽样的 {{total}} 次回滚中有 {{count}} 次（{{share}}）。只抽取了有限的上报，不是完整统计。",
     "cause_concentrated_next": "用符合该条件（{{dimension}}：{{value}}）的设备测试这个版本，并与其他设备对比。",

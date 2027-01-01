@@ -178,17 +178,29 @@ const describeFinding = (
       };
     }
     case 'CONCENTRATED': {
-      const { dimension, value, rates } = finding.params;
+      const { dimension, value, rates, comparedWith } = finding.params;
       const scope = { dimension: t(DIMENSION_LABEL_KEY[dimension]), value };
       return {
         title: t('version_health.cause_concentrated_title'),
-        summary: t('version_health.cause_concentrated_summary', scope),
+        summary: comparedWith
+          ? t('version_health.cause_concentrated_summary_one', {
+              value,
+              comparedWith,
+            })
+          : t('version_health.cause_concentrated_summary', scope),
         evidence:
           rates &&
-          t('version_health.cause_concentrated_rates', {
-            here: formatPercent(rates.here),
-            elsewhere: formatPercent(rates.elsewhere),
-          }),
+          (comparedWith
+            ? t('version_health.cause_concentrated_rates_one', {
+                value,
+                comparedWith,
+                here: formatPercent(rates.here),
+                elsewhere: formatPercent(rates.elsewhere),
+              })
+            : t('version_health.cause_concentrated_rates', {
+                here: formatPercent(rates.here),
+                elsewhere: formatPercent(rates.elsewhere),
+              })),
         next: t('version_health.cause_concentrated_next', scope),
       };
     }

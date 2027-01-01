@@ -99,7 +99,7 @@ test('an elevated row opens to its causes, likely ones first', async () => {
   expect(causes[0]).toContain(copy.cause_bundle_title);
   expect(causes[0]).toContain('update 96, native package 99');
   expect(causes[1]).toContain(copy.cause_js_partial_title);
-  expect(causes[1]).toContain('newest 2,000 JavaScript error issues');
+  expect(causes[1]).toContain('newest 500 JavaScript error issues');
   expect(causes[2]).toContain(copy.cause_concentrated_title);
   expect(causes[2]).toContain('100.0% here, 0.0% on the rest');
 });
@@ -140,6 +140,31 @@ test('a higher rollback rate is never told as a count or a majority', async () =
   const [cause] = causeTexts();
   expect(cause).toContain('rollback rate on native package 8.0.0');
   expect(/25|91|27\.5|most|undefined|NaN|-%/.test(cause!)).toBe(false);
+});
+
+test('a rate compared with one native package names it', async () => {
+  show(
+    withFindings([
+      {
+        code: 'CONCENTRATED',
+        severity: 'info',
+        certainty: 'possible',
+        params: {
+          dimension: 'package',
+          value: '8.0.0',
+          basis: 'events',
+          rollbackRate: 1,
+          rollbackRateElsewhere: 0.01,
+          comparedWith: '7.3.2',
+        },
+      },
+    ]),
+  );
+  await open('3.9.0', '8.0.0');
+  const [cause] = causeTexts();
+  expect(cause).toContain('higher than on native package 7.3.2');
+  expect(cause).toContain('100.0% on 8.0.0, 1.0% on 7.3.2');
+  expect(cause).not.toContain('rest of this version');
 });
 
 test('a total that is a minimum says so even when every issue is listed', async () => {

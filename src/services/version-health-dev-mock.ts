@@ -272,7 +272,7 @@ function buildRollbackDiagnosis(days: number) {
             packageRN: '0.88.1',
           },
         },
-        possible('JS_ERRORS_NOT_FULLY_CHECKED', 'info', { checked: 2_000 }),
+        possible('JS_ERRORS_NOT_FULLY_CHECKED', 'info', { checked: 500 }),
         concentrated('package', '8.0.0', [30, 0], [0, 216]),
       ]),
       version(HASH_A, '3.8.0', '7.4.0', 24, 90, [

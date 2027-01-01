@@ -164,10 +164,10 @@ describe('readFindings', () => {
       ]).map((item) => item.params);
     const scope = { dimension: 'os', value: 'android 36' };
     expect(read({ rollbackRate: 1, rollbackRateElsewhere: 0 })).toEqual([
-      { ...scope, rates: { here: 1, elsewhere: 0 } },
+      { ...scope, rates: { here: 1, elsewhere: 0 }, comparedWith: null },
     ] as any);
     expect(read({ rollbackRate: 1 })).toEqual([
-      { ...scope, rates: null },
+      { ...scope, rates: null, comparedWith: null },
     ] as any);
   });
 

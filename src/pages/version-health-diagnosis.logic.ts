@@ -70,6 +70,8 @@ interface FindingParams {
      * when the server sent no rates.
      */
     rates: { here: number; elsewhere: number } | null;
+    /** The one native package that the elsewhere rate belongs to, if not all others */
+    comparedWith: string | null;
   };
   NATIVE_DEPS_CHANGED: { changes: DependencyChange[]; total: number };
   JS_FATAL_ERRORS: {
@@ -156,6 +158,7 @@ const PARAM_READERS: {
       dimension,
       value,
       rates: here !== null && elsewhere !== null ? { here, elsewhere } : null,
+      comparedWith: text(params.comparedWith),
     };
   },
   NATIVE_DEPS_CHANGED: (params) => {

@@ -1430,6 +1430,8 @@
     "cause_bundle_next": "检查这个版本绑定了哪些原生包，并用与该原生包相同的 React Native 版本重新构建和发布热更包。如果绑定没有问题，请检查应用是否设置了 overridePackageVersion；设备刚升级安装包后，也可能仍以旧原生包的身份请求过更新。",
     "cause_concentrated_title": "回滚率高于其余部分",
     "cause_concentrated_summary": "这个版本在部分设备（{{dimension}}：{{value}}）上的回滚率明显高于其余设备，原因可能与此有关。",
+    "cause_concentrated_summary_one": "这个版本在原生包 {{value}} 上的回滚率明显高于原生包 {{comparedWith}}，原因可能只与部分原生包有关。",
+    "cause_concentrated_rates_one": "回滚率：原生包 {{value}} 为 {{here}}，原生包 {{comparedWith}} 为 {{elsewhere}}。",
     "cause_concentrated_rates": "回滚率：这部分设备为 {{here}}，这个版本的其余设备为 {{elsewhere}}。",
     "cause_concentrated_next": "用符合该条件（{{dimension}}：{{value}}）的设备测试这个版本，并与其他设备对比。",
     "cause_dimension_package": "原生包",
@@ -1448,7 +1450,7 @@
     "cause_js_maybe_more": "更早的错误没有检查，可能还有其他错误。",
     "cause_js_partial_title": "JavaScript 错误只检查了一部分",
     "cause_js_partial_summary": "这个版本最新的 {{checked}} 个 JavaScript 报错都是已捕获的。同一时间段内更早的报错没有检查，其中有没有未捕获的还不清楚。",
-    "cause_js_partial_next": "在下方的 JavaScript 报错列表中选择“未捕获”，查看有没有这个版本的错误。如果有，优先修复在调用 markSuccess 之前发生的错误。",
+    "cause_js_partial_next": "先把页面的时间范围设为截至今天，再在下方的 JavaScript 报错列表中选择“未捕获”，查看有没有这个版本的错误。如果有，优先修复在调用 markSuccess 之前发生的错误。",
     "cause_no_js_title": "没有收到未捕获的 JavaScript 错误",
     "cause_no_js_summary": "这不能说明没有发生过 JavaScript 错误，也不能说明问题出在原生代码：应用突然退出时，错误上报可能会丢失。",
     "cause_no_js_next": "在真机上安装同一个原生包，更新到这个版本后重启两次，并查看设备日志。同时确认应用启动后调用了 markSuccess。"

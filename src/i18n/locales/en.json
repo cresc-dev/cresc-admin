@@ -1430,6 +1430,8 @@
     "cause_bundle_next": "check which native packages this version is bound to, and publish an update built with the same React Native version as this package. If the binding is right, check whether the app sets overridePackageVersion; a device may also have asked as its old package right after an app upgrade.",
     "cause_concentrated_title": "Higher rollback rate than the rest",
     "cause_concentrated_summary": "The rollback rate on {{dimension}} {{value}} is clearly higher than on the rest of this version, so the cause may be specific to it.",
+    "cause_concentrated_summary_one": "The rollback rate on native package {{value}} is clearly higher than on native package {{comparedWith}}, so the cause may be specific to some native packages.",
+    "cause_concentrated_rates_one": "Rollback rate: {{here}} on {{value}}, {{elsewhere}} on {{comparedWith}}.",
     "cause_concentrated_rates": "Rollback rate: {{here}} here, {{elsewhere}} on the rest of this version.",
     "cause_concentrated_next": "test this update on a device with {{dimension}} {{value}}, and compare with one that does not match.",
     "cause_dimension_package": "native package",
@@ -1448,7 +1450,7 @@
     "cause_js_maybe_more": "Older errors were not checked, so there may be more.",
     "cause_js_partial_title": "JavaScript errors were only partly checked",
     "cause_js_partial_summary": "None of the newest {{checked}} JavaScript error issues of this version is fatal. Older ones in this period were not checked, so it is not known whether any of them is fatal.",
-    "cause_js_partial_next": "set the JavaScript error list below to “Fatal” and look for this version. If it has any, first fix those that happen before markSuccess is called.",
+    "cause_js_partial_next": "set the time range of this page to end today, set the JavaScript error list below to “Fatal” and look for this version. If it has any, first fix those that happen before markSuccess is called.",
     "cause_no_js_title": "No fatal JavaScript error was received",
     "cause_no_js_summary": "This does not mean there was none, and it does not point to native code either: if the app exits suddenly, its error report can be lost.",
     "cause_no_js_next": "install the same native package on a device, apply this update, restart twice and check the device log. Also check that markSuccess is called once the app has started."

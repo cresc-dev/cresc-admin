@@ -10,6 +10,7 @@ import {
   MIN_EVENT_SAMPLES,
   WARNING_ROLLBACK,
 } from '@/constants/metric-thresholds';
+import { HeaderHint } from '@/pages/app-insights/shared';
 import { adminApi } from '@/services/admin-api';
 import { formatCount, formatPercent } from '@/utils/format';
 import { serviceStatusKeys } from '@/utils/query-keys';
@@ -40,8 +41,11 @@ const BlockedTag = ({ counts }: { counts: Record<string, number> }) => {
     0,
   );
   return blocked > 0 ? (
-    <Tooltip title={t('version_health.blocked_hint')}>
-      <Tag>
+    <Tooltip
+      title={t('version_health.blocked_hint')}
+      trigger={['hover', 'focus']}
+    >
+      <Tag tabIndex={0}>
         {t('version_health.blocked')} {formatCount(blocked)}
       </Tag>
     </Tooltip>
@@ -112,9 +116,10 @@ export const VersionHealthOverviewPanel = () => {
       dataIndex: 'rollbackRate',
       render: (value: number | null) => formatPercent(value, 2),
       title: (
-        <Tooltip title={t('version_health.rollback_hint')}>
-          {t('user_analytics.vh_col_rollback')}
-        </Tooltip>
+        <HeaderHint
+          label={t('user_analytics.vh_col_rollback')}
+          hint={t('version_health.rollback_hint')}
+        />
       ),
       width: 100,
     },

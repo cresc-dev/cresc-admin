@@ -144,6 +144,7 @@ export const Component = () => {
               appKey={selectedAppKey}
               appId={selectedApp?.id}
               start={dateRange[0].toISOString()}
+              end={dateRange[1].toISOString()}
               rows={rows}
               eventTypeLabels={eventTypeLabels}
             />

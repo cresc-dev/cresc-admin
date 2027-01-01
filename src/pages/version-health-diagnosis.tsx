@@ -9,6 +9,7 @@ import {
   type DependencyChange,
   type FatalIssue,
   type Finding,
+  findingKey,
   type FindingSeverity,
   readFindings,
   type RollbackDiagnosisVersion,
@@ -216,15 +217,19 @@ const describeFinding = (
 export const RollbackCauses = ({
   diagnoses,
   window,
+  untilToday,
   onOpenIssue,
 }: {
   diagnoses: RollbackDiagnosisVersion[];
   window?: ObservationWindow | null;
+  /** The selected range ended earlier, the diagnosis runs up to today */
+  untilToday?: boolean;
   onOpenIssue?: (issueId: number) => void;
 }) => {
   const { t } = useTranslation();
   return (
     <div className="space-y-5 whitespace-normal py-2">
+      {untilToday && <div>{t('version_health.cause_until_today')}</div>}
       {diagnoses.map((diagnosis) => {
         const findings = readFindings(diagnosis.findings);
         return (
@@ -252,18 +257,12 @@ export const RollbackCauses = ({
             {findings.map((finding) => {
               const content = describeFinding(finding, t, onOpenIssue);
               return (
-                // A code can repeat with another dimension
-                <div
-                  key={
-                    finding.code === 'CONCENTRATED'
-                      ? `${finding.code}:${finding.params.dimension}:${finding.params.value}`
-                      : finding.code
-                  }
-                  data-testid="rollback-cause"
-                >
+                <div key={findingKey(finding)} data-testid="rollback-cause">
                   <div className="flex flex-wrap items-center gap-x-2">
                     <StatusText tone={SEVERITY_TONE[finding.severity]}>
-                      <span className="font-medium">{content.title}</span>
+                      <span className="whitespace-normal font-medium">
+                        {content.title}
+                      </span>
                     </StatusText>
                     <span className="text-text-tertiary text-xs">
                       {finding.certainty === 'likely'

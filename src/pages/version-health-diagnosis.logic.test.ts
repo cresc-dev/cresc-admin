@@ -3,6 +3,7 @@ import dayjs from 'dayjs';
 import {
   diagnosesFor,
   diagnosisDays,
+  endsBeforeToday,
   isRollbackElevated,
   type RawFinding,
   readFindings,
@@ -107,6 +108,48 @@ describe('readFindings', () => {
     ).toEqual([]);
   });
 
+  test('keeps only the bundle and package versions that differ', () => {
+    const read = (params: Record<string, unknown>) =>
+      readFindings([
+        finding('BUNDLE_FOR_OTHER_PACKAGE', 'likely', 'error', params),
+      ]).map((item) => item.params);
+    const none = { bundleBytecode: null, packageBytecode: null };
+    expect(
+      read({ ...bundle, bundleRN: '^0.88.1', packageRN: '0.88.1' }),
+    ).toEqual([bundle]);
+    // 0 means that the bytecode version is unknown
+    expect(
+      read({
+        bundleBytecode: 0,
+        packageBytecode: 99,
+        bundleRN: '0.80.2',
+        packageRN: '0.88.1',
+      }),
+    ).toEqual([{ ...none, bundleRN: '0.80.2', packageRN: '0.88.1' }]);
+    expect(read({ ...bundle, packageBytecode: 96 })).toEqual([]);
+  });
+
+  test('a repeated code stays once per evidence, as its strongest claim', () => {
+    const os = {
+      dimension: 'os',
+      value: 'android 36',
+      count: 9,
+      total: 10,
+      share: 0.9,
+      basis: 'events',
+    };
+    expect(
+      readFindings([
+        finding('CONCENTRATED', 'possible', 'info', os),
+        finding('CONCENTRATED', 'likely', 'info', os),
+        finding('CONCENTRATED', 'possible', 'info', {
+          ...os,
+          basis: 'samples',
+        }),
+      ]).map((item) => item.certainty),
+    ).toEqual(['likely', 'possible']);
+  });
+
   test('unknown severity and certainty fall back to the weakest', () => {
     expect(
       readFindings([finding('NO_JS_ERROR_RECEIVED', 'certain', 'fatal')]),
@@ -145,6 +188,9 @@ describe('diagnosesFor', () => {
     expect(diagnosesFor({ versions: [diagnosis()] }, row(0, 50))).toEqual([]);
     expect(diagnosesFor(undefined, row(5, 5))).toEqual([]);
     expect(diagnosesFor({} as any, row(5, 5))).toEqual([]);
+    expect(
+      diagnosesFor({ versions: [null as any, diagnosis()] }, row(5, 5)),
+    ).toHaveLength(1);
   });
 });
 
@@ -154,4 +200,10 @@ test('diagnosisDays covers the start of the range within the 1..30 limit', () =>
   expect(diagnosisDays('2026-03-13T10:00:00', now)).toBe(8);
   expect(diagnosisDays('2026-03-21T10:00:00', now)).toBe(1);
   expect(diagnosisDays('2025-12-01T10:00:00', now)).toBe(30);
+});
+
+test('endsBeforeToday compares calendar days', () => {
+  const now = dayjs('2026-03-20T10:00:00');
+  expect(endsBeforeToday('2026-03-19T23:59:00', now)).toBe(true);
+  expect(endsBeforeToday('2026-03-20T00:00:00', now)).toBe(false);
 });

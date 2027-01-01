@@ -5,6 +5,7 @@ import {
   WARNING_ROLLBACK,
 } from '@/constants/metric-thresholds';
 import type { ObservationWindow } from '@/pages/app-insights/types';
+import { parseDepVersion } from '@/utils/helper';
 import type { VersionHealthRow } from './version-health.logic';
 
 export type FindingSeverity = 'info' | 'warning' | 'error';
@@ -92,6 +93,20 @@ const list = (value: unknown): Params[] =>
     ? value.filter((item) => typeof item === 'object' && item !== null)
     : [];
 
+/** Both sides when they are known and differ; a pair that agrees explains nothing */
+const differingPair = <T>(
+  bundle: T | null,
+  nativePackage: T | null,
+  same: (a: T, b: T) => boolean,
+): [T, T] | [null, null] =>
+  bundle !== null && nativePackage !== null && !same(bundle, nativePackage)
+    ? [bundle, nativePackage]
+    : [null, null];
+// 0 is what the server stores when it could not read the version
+const bytecode = (value: unknown) => number(value) || null;
+const sameDepVersion = (a: string, b: string) =>
+  (parseDepVersion(a)?.join('.') ?? a) === (parseDepVersion(b)?.join('.') ?? b);
+
 // Each reader returns null when the evidence its sentence needs is missing: a
 // finding without evidence is not worth showing.
 const PARAM_READERS: {
@@ -103,16 +118,19 @@ const PARAM_READERS: {
     return sdkVersion && fixedIn ? { sdkVersion, fixedIn } : null;
   },
   BUNDLE_FOR_OTHER_PACKAGE: (params) => {
-    const result = {
-      bundleBytecode: number(params.bundleBytecode),
-      packageBytecode: number(params.packageBytecode),
-      bundleRN: text(params.bundleRN),
-      packageRN: text(params.packageRN),
-    };
-    const comparable =
-      (result.bundleBytecode !== null && result.packageBytecode !== null) ||
-      (result.bundleRN !== null && result.packageRN !== null);
-    return comparable ? result : null;
+    const [bundleBytecode, packageBytecode] = differingPair(
+      bytecode(params.bundleBytecode),
+      bytecode(params.packageBytecode),
+      Object.is,
+    );
+    const [bundleRN, packageRN] = differingPair(
+      text(params.bundleRN),
+      text(params.packageRN),
+      sameDepVersion,
+    );
+    return bundleBytecode !== null || bundleRN !== null
+      ? { bundleBytecode, packageBytecode, bundleRN, packageRN }
+      : null;
   },
   CONCENTRATED: (params) => {
     const dimension = CONCENTRATION_DIMENSIONS.find(
@@ -179,10 +197,14 @@ const SEVERITY_RANK: Record<FindingSeverity, number> = {
   info: 2,
 };
 
+/** A code can repeat with other evidence, such as another dimension */
+export const findingKey = ({ code, params }: Finding) =>
+  `${code}:${JSON.stringify(params)}`;
+
 /**
  * The findings this console can explain: unknown codes and findings without
  * their evidence are dropped. Likely before possible, then by severity; equal
- * findings keep the server's order.
+ * findings keep the server's order, and exact repeats are shown once.
  */
 export function readFindings(raw: readonly RawFinding[] | undefined) {
   const findings = (Array.isArray(raw) ? raw : []).flatMap((item) => {
@@ -205,11 +227,18 @@ export function readFindings(raw: readonly RawFinding[] | undefined) {
       } as Finding,
     ];
   });
-  return findings.sort(
+  findings.sort(
     (a, b) =>
       Number(a.certainty !== 'likely') - Number(b.certainty !== 'likely') ||
       SEVERITY_RANK[a.severity] - SEVERITY_RANK[b.severity],
   );
+  // The first one set keeps its place, and it is the strongest claim
+  const unique = new Map<string, Finding>();
+  for (const finding of findings) {
+    const key = findingKey(finding);
+    if (!unique.has(key)) unique.set(key, finding);
+  }
+  return [...unique.values()];
 }
 
 /** Enough launch reports, and a rollback rate the console already flags */
@@ -231,12 +260,18 @@ export const diagnosesFor = (
   }
   return response.versions.filter(
     (item) =>
+      // One bad entry must not take the page down
+      !!item &&
       item.packageVersion === row.packageVersion &&
       (item.name || item.hash) === row.version,
   );
 };
 
 const MAX_DIAGNOSIS_DAYS = 30;
+
+/** The endpoint always runs up to today; a range that ended earlier differs */
+export const endsBeforeToday = (end: string, now = dayjs()) =>
+  dayjs(end).isBefore(now.startOf('day'));
 
 /**
  * The endpoint counts calendar days up to and including today; take enough of

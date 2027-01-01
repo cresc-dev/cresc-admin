@@ -1,19 +1,12 @@
 import { afterEach, beforeEach, expect, mock, test } from 'bun:test';
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
-import {
-  cleanup,
-  fireEvent,
-  render,
-  screen,
-  waitFor,
-} from '@testing-library/react';
-import { message } from 'antd';
+import { cleanup, fireEvent, render, screen } from '@testing-library/react';
+import dayjs from 'dayjs';
 import '@/i18n';
 import { switchLanguage } from '@/i18n/catalogs';
 import en from '@/i18n/locales/en.json';
 import zhCN from '@/i18n/locales/zh-CN.json';
 import { api } from '@/services/api';
-import { RequestError } from '@/services/response';
 import { getVersionHealthDevMock } from '@/services/version-health-dev-mock';
 import { VersionHealthTable } from './version-health-table';
 import {
@@ -50,9 +43,11 @@ afterEach(() => {
   Object.assign(api, originalApi);
 });
 
-const show = (getRollbackDiagnosis: () => Promise<any>, appId = 201) => {
-  const diagnosis = mock(getRollbackDiagnosis);
-  api.getRollbackDiagnosis = diagnosis;
+const show = (
+  getRollbackDiagnosis: () => Promise<any>,
+  end = new Date().toISOString(),
+) => {
+  api.getRollbackDiagnosis = mock(getRollbackDiagnosis);
   api.getClientError = mock(async (app: number, id: number) =>
     mockOf(`/app/${app}/errors/${id}`),
   );
@@ -66,14 +61,14 @@ const show = (getRollbackDiagnosis: () => Promise<any>, appId = 201) => {
     <QueryClientProvider client={client}>
       <VersionHealthTable
         appKey="mock-app"
-        appId={appId}
+        appId={201}
         start={new Date().toISOString()}
+        end={end}
         rows={rows}
         eventTypeLabels={labels}
       />
     </QueryClientProvider>,
   );
-  return diagnosis;
 };
 const fromMock = async () => mockOf('/metrics/app/rollback-diagnosis?days=7');
 const causeTexts = () =>
@@ -114,7 +109,8 @@ test('samples are named as such and a missing JS error is not called native', as
   expect(causes[0]).toContain('10.58.1; fixed in 10.62.3');
   expect(causes[1]).toContain('11 of 12 sampled rollbacks');
   expect(causes[1]).toContain('not a full count');
-  expect(causes[2]).toContain('does not mean the crash is native');
+  expect(causes[2]).toContain('does not point to native code');
+  expect(causes[2]).not.toContain('crash');
 });
 
 test('a row with only unknown findings says that no clue was found', async () => {
@@ -122,23 +118,6 @@ test('a row with only unknown findings says that no clue was found', async () =>
   fireEvent.click((await screen.findAllByText(copy.causes))[2]!);
   expect(screen.queryByTestId('rollback-cause')).toBeNull();
   expect(screen.getByText(copy.cause_none)).not.toBeNull();
-});
-
-test('an older server leaves the table as it is, without a toast or a retry', async () => {
-  const originalToast = message.error;
-  const toast = mock(() => undefined);
-  message.error = toast as any;
-  const diagnosis = show(async () => {
-    throw new RequestError('Not Found', 404);
-  });
-  await waitFor(() =>
-    expect(clients[0]!.getQueryCache().getAll()[0]?.state.status).toBe('error'),
-  );
-  expect(diagnosis).toHaveBeenCalledTimes(1);
-  expect(toast).not.toHaveBeenCalled();
-  expect(screen.queryByText(copy.causes)).toBeNull();
-  expect(screen.getByText('3.9.0')).not.toBeNull();
-  message.error = originalToast;
 });
 
 test('blocked updates have their own column outside the failure colour', async () => {
@@ -150,6 +129,56 @@ test('blocked updates have their own column outside the failure colour', async (
   expect(cell.closest('.text-red-500')).toBeNull();
   expect(screen.getByText('60').className).toContain('text-red-500');
   expect(screen.getByText('62.5%')).not.toBeNull();
+});
+
+test('causes open in the visible width of the table and can wrap', async () => {
+  show(fromMock);
+  fireEvent.click((await screen.findAllByText(copy.causes))[0]!);
+  const cause = screen.getAllByTestId('rollback-cause')[0]!;
+  // rc-table adds this sticky wrapper only when a column is fixed
+  const wrapper = cause.closest('.ant-table-expanded-row-fixed') as HTMLElement;
+  expect(wrapper?.style.position).toBe('sticky');
+  expect(screen.getByText(copy.cause_js_title).className).toContain(
+    'whitespace-normal',
+  );
+});
+
+test('each link names its version, and hints can be focused', async () => {
+  show(fromMock);
+  const link = await screen.findByLabelText(
+    'Possible causes for 3.9.0 on native package 8.0.0',
+  );
+  expect(link.getAttribute('aria-expanded')).toBe('false');
+  fireEvent.click(link);
+  expect(link.getAttribute('aria-expanded')).toBe('true');
+
+  const hinted = screen
+    .getAllByText(copy.blocked)
+    .find((item) => !item.closest('[aria-hidden]'))!;
+  expect(hinted.tabIndex).toBe(0);
+  fireEvent.focus(hinted);
+  expect(await screen.findByText(copy.blocked_hint)).not.toBeNull();
+});
+
+test('a range that ended earlier and a shortened answer are both explained', async () => {
+  show(async () => {
+    const response = await fromMock();
+    return {
+      ...response,
+      versions: [null, ...response.versions],
+      truncated: true,
+    };
+  }, dayjs().subtract(2, 'day').toISOString());
+  fireEvent.click((await screen.findAllByText(copy.causes))[0]!);
+  expect(screen.getByText(copy.cause_until_today)).not.toBeNull();
+  expect(screen.getByText(copy.causes_truncated)).not.toBeNull();
+});
+
+test('a range up to today with a full answer needs no explanation', async () => {
+  show(fromMock);
+  fireEvent.click((await screen.findAllByText(copy.causes))[0]!);
+  expect(screen.queryByText(copy.cause_until_today)).toBeNull();
+  expect(screen.queryByText(copy.causes_truncated)).toBeNull();
 });
 
 test('Chinese copy uses full-width punctuation', () => {

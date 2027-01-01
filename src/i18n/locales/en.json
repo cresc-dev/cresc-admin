@@ -1411,6 +1411,9 @@
     "blocked": "Blocked as incompatible",
     "blocked_hint": "How many times an update that cannot run on the installed native package was held back by the server or refused by the device. The system has already handled it and the device keeps its current version. This is not a failure and is not part of any rate. One device can be counted more than once.",
     "causes": "Possible causes",
+    "causes_for": "Possible causes for {{version}} on native package {{packageVersion}}",
+    "causes_truncated": "Possible causes are only worked out for the versions with the most rollbacks.",
+    "cause_until_today": "The causes below cover a period that runs up to today, so the numbers can differ from the row above.",
     "cause_likely": "Likely",
     "cause_possible": "Possible",
     "cause_next_label": "What to do: ",
@@ -1445,7 +1448,7 @@
     "cause_js_counts": "Counts run from the first occurrence, which can be before this period.",
     "cause_js_next": "open an error to see its stack, and first fix those that happen before markSuccess is called.",
     "cause_no_js_title": "No fatal JavaScript error was received",
-    "cause_no_js_summary": "This does not rule out a JavaScript error, and it does not mean the crash is native: when the app dies, its error report can be lost.",
+    "cause_no_js_summary": "This does not mean there was none, and it does not point to native code either: if the app exits suddenly, its error report can be lost.",
     "cause_no_js_next": "install the same native package on a device, apply this update, restart twice and check the device log. Also check that markSuccess is called once the app has started."
   },
   "admin_endpoint": {

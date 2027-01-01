@@ -13,6 +13,7 @@ import { RollbackCauses } from './version-health-diagnosis';
 import {
   diagnosesFor,
   diagnosisDays,
+  endsBeforeToday,
   isRollbackElevated,
   type RollbackDiagnosisVersion,
 } from './version-health-diagnosis.logic';
@@ -43,6 +44,7 @@ export const VersionHealthTable = ({
   appKey,
   appId,
   start,
+  end,
   rows,
   eventTypeLabels,
 }: {
@@ -50,6 +52,7 @@ export const VersionHealthTable = ({
   appId?: number;
   /** Start of the range on screen */
   start: string;
+  end: string;
   rows: VersionHealthRow[];
   eventTypeLabels: Record<EventType, string>;
 }) => {
@@ -87,6 +90,9 @@ export const VersionHealthTable = ({
       title: t('version_health.column_version'),
       dataIndex: 'version',
       key: 'version',
+      // A fixed column also keeps the expanded row as wide as the visible
+      // table instead of the scrolled one
+      fixed: 'left',
       ellipsis: true,
       width: 140,
     },
@@ -155,6 +161,10 @@ export const VersionHealthTable = ({
                   type="link"
                   size="small"
                   className="px-0!"
+                  aria-label={t('version_health.causes_for', {
+                    version: row.version,
+                    packageVersion: row.packageVersion,
+                  })}
                   aria-expanded={openRows.includes(key)}
                   onClick={() => toggleRow(key)}
                 >
@@ -194,11 +204,17 @@ export const VersionHealthTable = ({
               <RollbackCauses
                 diagnoses={diagnosesByRow.get(rowKeyOf(row)) ?? []}
                 window={diagnosis.data?.window}
+                untilToday={endsBeforeToday(end)}
                 onOpenIssue={appId === undefined ? undefined : setIssueId}
               />
             ),
           }}
         />
+        {diagnosis.data?.truncated && (
+          <div className="px-4 py-2.5 text-text-tertiary text-xs">
+            {t('version_health.causes_truncated')}
+          </div>
+        )}
       </TablePanel>
       <ClientErrorDrawer
         appId={appId}

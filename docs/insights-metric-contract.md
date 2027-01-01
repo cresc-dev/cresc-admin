@@ -12,6 +12,8 @@ Version offers, download successes/failures, patch failures, activations and rol
 
 Request ratios exclude an unavailable request day from both numerator and denominator, including hit outcomes, package requests and refusal details. Independent hourly/device observations remain visible. Explicit observed zero values are valid; legacy device zeroes with no availability status remain unknown. Failure breakdowns consume availability status across all dimensions and distinguish unavailable windows from observed empty filters. Unknown failure reasons merge into a single `other` group. Version glances rank returned candidates by offer-plus-report volume before selecting the first five, without mutating the query cache.
 
+`blocked_incompatible` (server) and `incompatible_bundle` (device) report an update the system kept away from a native package it cannot run on. Each screen shows their sum as its own "Blocked as incompatible" count. They never enter a rate, a failure or report total, the failure colour or the trend chart, and event types the console does not know are ignored. A rollback means the new version was not confirmed successful after its first launch; do not describe it as a crash. Findings from `/metrics/app/rollback-diagnosis` are possible causes, not verdicts, and a server without that endpoint leaves the page unchanged.
+
 ## Preserve the Cresc calendar
 
 Cresc keeps `a2:` UTC-hour storage, hourly event settlement and hourly HLL unions. It aggregates hours into the caller's timezone rather than Pushy's separate fixed business-day/UTC-day readers. Preserve the request adapter, timezone header/profile handling and response `timezone`; billing and quota calendars are not changed.

@@ -9,6 +9,7 @@ import {
   buildFunnelRows,
   buildPackageRows,
   computeFunnelRates,
+  eventReportTotal,
   type FunnelRates,
   type FunnelRow,
   lagShares,
@@ -464,7 +465,12 @@ export const VersionsPanel = ({
             hint={t('app_insights.window_served_hint')}
           />
           <Stat
-            label={t('app_insights.window_rollbacks')}
+            label={
+              <HeaderHint
+                label={t('app_insights.window_rollbacks')}
+                hint={t('version_health.rollback_hint')}
+              />
+            }
             value={formatInteger(totals?.events.rollback)}
           />
         </StatGroup>
@@ -473,12 +479,7 @@ export const VersionsPanel = ({
         <Footnote>
           {t('app_insights.totals_unattributed', {
             offers: formatInteger(totals.unattributedOffers),
-            reports: formatInteger(
-              Object.values(totals.unattributed).reduce(
-                (sum, count) => sum + count,
-                0,
-              ),
-            ),
+            reports: formatInteger(eventReportTotal(totals.unattributed)),
           })}
         </Footnote>
       )}

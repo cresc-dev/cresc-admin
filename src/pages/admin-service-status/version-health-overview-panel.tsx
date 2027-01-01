@@ -1,9 +1,10 @@
 import { HeartOutlined } from '@ant-design/icons';
 import { useQuery } from '@tanstack/react-query';
-import { Space, Table, Tag, Typography } from 'antd';
+import { Space, Table, Tag, Tooltip, Typography } from 'antd';
 import type { ColumnsType } from 'antd/es/table';
 import { useTranslation } from 'react-i18next';
 import { Link } from 'react-router-dom';
+import { isBlockedEventType } from '@/constants/blocked-events';
 import {
   CRITICAL_ROLLBACK,
   MIN_EVENT_SAMPLES,
@@ -30,6 +31,22 @@ function healthTag(row: VersionHealthOverviewRow, t: (key: string) => string) {
   }
   return <Tag color="green">{t('user_analytics.vh_healthy')}</Tag>;
 }
+
+/** Updates kept away as incompatible, apart from the reports that feed the rates */
+const BlockedTag = ({ counts }: { counts: Record<string, number> }) => {
+  const { t } = useTranslation();
+  const blocked = Object.entries(counts).reduce(
+    (sum, [type, count]) => (isBlockedEventType(type) ? sum + count : sum),
+    0,
+  );
+  return blocked > 0 ? (
+    <Tooltip title={t('version_health.blocked_hint')}>
+      <Tag>
+        {t('version_health.blocked')} {formatCount(blocked)}
+      </Tag>
+    </Tooltip>
+  ) : null;
+};
 
 export const VersionHealthOverviewPanel = () => {
   const { t } = useTranslation();
@@ -78,11 +95,14 @@ export const VersionHealthOverviewPanel = () => {
       key: 'events',
       render: (_v, row) => (
         <Space size={4} wrap>
-          {Object.entries(row.counts).map(([type, count]) => (
-            <Tag key={type}>
-              {type} {formatCount(count)}
-            </Tag>
-          ))}
+          {Object.entries(row.counts).map(([type, count]) =>
+            isBlockedEventType(type) ? null : (
+              <Tag key={type}>
+                {type} {formatCount(count)}
+              </Tag>
+            ),
+          )}
+          <BlockedTag counts={row.counts} />
         </Space>
       ),
       title: t('user_analytics.vh_col_events'),
@@ -91,7 +111,11 @@ export const VersionHealthOverviewPanel = () => {
       align: 'right',
       dataIndex: 'rollbackRate',
       render: (value: number | null) => formatPercent(value, 2),
-      title: t('user_analytics.vh_col_rollback'),
+      title: (
+        <Tooltip title={t('version_health.rollback_hint')}>
+          {t('user_analytics.vh_col_rollback')}
+        </Tooltip>
+      ),
       width: 100,
     },
     {

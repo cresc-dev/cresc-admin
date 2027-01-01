@@ -1,4 +1,8 @@
 /** Pure logic for the version health page: parse event categories, sum per version, build the trend lines */
+import {
+  type BlockedEventType,
+  isBlockedEventType,
+} from '@/constants/blocked-events';
 
 // Categories look like `type␟version␟encodeURIComponent(packageVersion)`; legacy data lacks the third part
 export const CATEGORY_SEPARATOR = '\u001f';
@@ -23,6 +27,8 @@ export interface VersionHealthRow {
   version: string;
   packageVersion: string;
   counts: Record<EventType, number>;
+  /** Updates kept away from this package as incompatible; in no rate or total */
+  blocked: number;
   rollbackRate: number | null;
   downloadFailRate: number | null;
   total: number;
@@ -41,7 +47,7 @@ export interface AppEventsMetrics {
 
 /** Parses one category; null for an unknown type, a missing version or an undecodable package version */
 export function parseEventCategory(raw: string): {
-  type: EventType;
+  type: EventType | BlockedEventType;
   version: string;
   packageVersion: string;
 } | null {
@@ -50,12 +56,12 @@ export function parseEventCategory(raw: string): {
     return null;
   }
   const secondSeparator = raw.indexOf(CATEGORY_SEPARATOR, firstSeparator + 1);
-  const type = raw.slice(0, firstSeparator) as EventType;
+  const type = raw.slice(0, firstSeparator) as EventType | BlockedEventType;
   const version = raw.slice(
     firstSeparator + 1,
     secondSeparator < 0 ? undefined : secondSeparator,
   );
-  if (!EVENT_TYPES.includes(type) || !version) {
+  if ((!isBlockedEventType(type) && !EVENT_TYPES.includes(type)) || !version) {
     return null;
   }
   if (secondSeparator < 0) {
@@ -85,6 +91,8 @@ const emptyCounts = (): Record<EventType, number> => ({
  * Sums the bucketed API data into table rows (per version + native package
  * version) and trend points (per time + event type). Rows sort by rollback
  * rate, then total, descending; versions without launch samples go last.
+ * Blocked updates only get a per-row count: a device can add one on every
+ * check, which would flatten the trend lines.
  */
 export function buildVersionHealth(
   metrics: AppEventsMetrics | undefined,
@@ -96,6 +104,7 @@ export function buildVersionHealth(
       version: string;
       packageVersion: string;
       counts: Record<EventType, number>;
+      blocked: number;
     }
   >();
   const trendTotals = new Map<string, Map<EventType, number>>();
@@ -113,8 +122,13 @@ export function buildVersionHealth(
             version: parsed.version,
             packageVersion: parsed.packageVersion,
             counts: emptyCounts(),
+            blocked: 0,
           };
           versionCounts.set(rowKey, versionEntry);
+        }
+        if (isBlockedEventType(parsed.type)) {
+          versionEntry.blocked += count;
+          continue;
         }
         versionEntry.counts[parsed.type] += count;
 
@@ -132,13 +146,14 @@ export function buildVersionHealth(
   }
 
   const rows: VersionHealthRow[] = [...versionCounts.values()].map(
-    ({ version, packageVersion, counts }) => {
+    ({ version, packageVersion, counts, blocked }) => {
       const startSamples = counts.rollback + counts.mark_success;
       const downloadSamples = counts.download_fail + counts.download_success;
       return {
         version,
         packageVersion,
         counts,
+        blocked,
         rollbackRate: startSamples > 0 ? counts.rollback / startSamples : null,
         downloadFailRate:
           downloadSamples > 0 ? counts.download_fail / downloadSamples : null,

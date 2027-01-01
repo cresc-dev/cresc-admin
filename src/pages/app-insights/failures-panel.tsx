@@ -68,6 +68,17 @@ const DimensionTable = ({
         </span>
       ),
     })),
+    {
+      title: (
+        <HeaderHint
+          label={t('version_health.blocked')}
+          hint={t('version_health.blocked_hint')}
+        />
+      ),
+      key: 'blocked',
+      align: 'right',
+      render: (_, row) => formatInteger(row.blocked),
+    },
     ...(devices
       ? (['failures', 'rollbacks'] as const).map((kind) => ({
           title: (

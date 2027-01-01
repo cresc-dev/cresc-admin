@@ -1,3 +1,4 @@
+import { isBlockedEventType } from '@/constants/blocked-events';
 import { MIN_EVENT_SAMPLES } from '@/constants/metric-thresholds';
 import { percentOf, validCount } from './logic';
 import type {
@@ -15,10 +16,11 @@ export const FAILURE_EVENT_TYPES: ReadonlySet<ClientEventType> = new Set([
 ]);
 // Rollbacks are reported without an error detail, so only download and
 // patch failures carry a classified reason.
-const REASON_EVENT_TYPES: ReadonlySet<ClientEventType> = new Set([
-  'download_fail',
-  'patch_fail',
-]);
+const REASON_EVENT_TYPES = ['download_fail', 'patch_fail'] as const;
+const isReasonEventType = (
+  type: string,
+): type is (typeof REASON_EVENT_TYPES)[number] =>
+  (REASON_EVENT_TYPES as readonly string[]).includes(type);
 export type EventTypeCounts = Record<ClientEventType, number>;
 const emptyEventCounts = (): EventTypeCounts => ({
   download_success: 0,
@@ -31,6 +33,8 @@ const emptyEventCounts = (): EventTypeCounts => ({
 export interface DimensionRow {
   key: string;
   counts: EventTypeCounts;
+  /** Updates kept away as incompatible; in no rate or total */
+  blocked: number;
   total: number;
   failureRate: number | null;
   rollbackRate: number | null;
@@ -41,6 +45,7 @@ export interface DimensionRow {
 const finishDimensionRow = (
   key: string,
   counts: EventTypeCounts,
+  blocked: number,
 ): DimensionRow => {
   const failureSamples =
     counts.download_success + counts.download_fail + counts.patch_fail;
@@ -48,6 +53,7 @@ const finishDimensionRow = (
   return {
     key,
     counts,
+    blocked,
     total: Object.values(counts).reduce((sum, count) => sum + count, 0),
     failureRate:
       failureSamples > 0
@@ -107,7 +113,7 @@ export const summarizeBreakdown = (
       versions: Map<string, ReasonVersion>;
     }
   >();
-  const os = new Map<string, EventTypeCounts>();
+  const os = new Map<string, { counts: EventTypeCounts; blocked: number }>();
   const versionNames = new Map<string, string | null>();
   let failures = 0;
   let availableDays = 0;
@@ -132,7 +138,7 @@ export const summarizeBreakdown = (
       if (
         !validCount(item.count) ||
         item.count <= 0 ||
-        !REASON_EVENT_TYPES.has(item.type)
+        !isReasonEventType(item.type)
       ) {
         continue;
       }
@@ -162,12 +168,22 @@ export const summarizeBreakdown = (
     for (const item of day.byOS ?? []) {
       if (hashFilter && item.hash !== hashFilter) continue;
       if (!validCount(item.count) || item.count <= 0) continue;
+      const entry = os.get(item.os) ?? {
+        counts: emptyEventCounts(),
+        blocked: 0,
+      };
+      if (isBlockedEventType(item.type)) {
+        entry.blocked += item.count;
+      } else if (Object.hasOwn(entry.counts, item.type)) {
+        entry.counts[item.type] += item.count;
+      } else {
+        // A type newer than this console must not leave an all-zero row
+        continue;
+      }
+      os.set(item.os, entry);
       if (!versionNames.has(item.hash) || item.name !== null) {
         versionNames.set(item.hash, item.name);
       }
-      const counts = os.get(item.os) ?? emptyEventCounts();
-      if (Object.hasOwn(counts, item.type)) counts[item.type] += item.count;
-      os.set(item.os, counts);
     }
   }
   const byCount = (a: DimensionRow, b: DimensionRow) =>
@@ -186,9 +202,9 @@ export const summarizeBreakdown = (
         (a, b) => b.count - a.count || a.hash.localeCompare(b.hash),
       ),
     })).sort((a, b) => b.count - a.count || a.reason.localeCompare(b.reason)),
-    os: Array.from(os, ([key, counts]) => finishDimensionRow(key, counts)).sort(
-      byCount,
-    ),
+    os: Array.from(os, ([key, { counts, blocked }]) =>
+      finishDimensionRow(key, counts, blocked),
+    ).sort(byCount),
     versionNames,
   };
 };

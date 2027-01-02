@@ -912,6 +912,20 @@
     "purge_done": "Users deleted: {{count}}",
     "purge_partial": "Users deleted: {{count}}; not deleted: {{remaining}}. Try again later"
   },
+  "admin_signup_sources": {
+    "title": "Signup sources",
+    "description": "Where new accounts came from and how far they got. Only the first visit to the website that names a source counts; accounts deleted since are not included",
+    "load_failed": "Failed to load. Please try again",
+    "unknown": "Not recorded",
+    "days": "{{days}} days",
+    "group_channel": "Channel",
+    "group_campaign": "Campaign",
+    "group_landing": "Landing page",
+    "col_signups": "Signups",
+    "col_withApp": "Created an app",
+    "col_published": "Published an update",
+    "col_paid": "Paid"
+  },
   "admin_deletion_records": {
     "title": "Deletion records",
     "description": "Deleted accounts and apps, kept for one year so support can check who owned them. Nothing can be restored here; handle restores manually",
@@ -1065,6 +1079,7 @@
     "dynamic_config": "Dynamic Config",
     "user_management": "User Management",
     "email_domains": "Email Domains",
+    "signup_sources": "Signup Sources",
     "deletion_records": "Deletion Records",
     "app_management": "App Management",
     "global_metrics": "Global Metrics",

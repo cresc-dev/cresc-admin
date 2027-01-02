@@ -227,6 +227,12 @@ export const adminApi = {
         ? `/admin/deletion-records?${new URLSearchParams({ search })}`
         : '/admin/deletion-records',
     ),
+  /** Accounts registered in the last days by where they came from */
+  listSignupSources: (params: { groupBy: string; days: string }) =>
+    request<{ data: AdminSignupSource[] }>(
+      'get',
+      `/admin/signup-sources?${new URLSearchParams(params)}`,
+    ),
   listEmailDomains: (params: {
     search?: string;
     blocked?: 'true' | 'false';

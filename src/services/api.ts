@@ -176,17 +176,22 @@ export const api = {
     }),
   logout: () =>
     request('post', '/user/logout', undefined, { suppressErrorToast: true }),
-  getOAuthLoginUrl: (provider: 'google' | 'github', loginFrom?: string) =>
-    request<{ url: string }>(
+  getOAuthLoginUrl: (
+    provider: 'google' | 'github',
+    params: { loginFrom?: string; signupSource?: string },
+  ) => {
+    const query = new URLSearchParams();
+    if (params.loginFrom) query.set('loginFrom', params.loginFrom);
+    if (params.signupSource) query.set('signupSource', params.signupSource);
+    return request<{ url: string }>(
       'get',
-      `/user/oauth/${provider}/url${
-        loginFrom ? `?loginFrom=${encodeURIComponent(loginFrom)}` : ''
-      }`,
+      `/user/oauth/${provider}/url${query.size ? `?${query}` : ''}`,
       undefined,
       {
         suppressErrorToast: true,
       },
-    ),
+    );
+  },
   activate: (params: { token: string; pwd?: string }) =>
     request<{ userId: number; alreadyActive?: boolean }>(
       'post',
@@ -213,6 +218,7 @@ export const api = {
     pwd: string;
     name: string;
     timezone: string;
+    signupSource?: string;
   }) =>
     request<{ token: string }>('post', '/user/register', params, {
       suppressErrorToast: true,

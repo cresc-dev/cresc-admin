@@ -912,6 +912,20 @@
     "purge_done": "已删除 {{count}} 个用户",
     "purge_partial": "已删除 {{count}} 个用户，还有 {{remaining}} 个未能删除，请稍后重试"
   },
+  "admin_signup_sources": {
+    "title": "注册来源",
+    "description": "新账号从哪里来、走到了哪一步。以首次带来源的官网访问为准，不含已删除的账号",
+    "load_failed": "加载失败，请重试",
+    "unknown": "未记录",
+    "days": "{{days}} 天",
+    "group_channel": "渠道",
+    "group_campaign": "活动",
+    "group_landing": "落地页",
+    "col_signups": "注册",
+    "col_withApp": "创建应用",
+    "col_published": "发布热更",
+    "col_paid": "付费"
+  },
   "admin_deletion_records": {
     "title": "删除记录",
     "description": "已删除的账号与应用，保留一年，供客服核对归属。这里不能恢复，需要恢复时由人工处理",
@@ -1065,6 +1079,7 @@
     "dynamic_config": "动态配置",
     "user_management": "用户管理",
     "email_domains": "邮箱域名",
+    "signup_sources": "注册来源",
     "deletion_records": "删除记录",
     "app_management": "应用管理",
     "global_metrics": "全局指标",

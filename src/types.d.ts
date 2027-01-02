@@ -115,6 +115,15 @@ interface DeletedAppRecord {
   restored: boolean;
 }
 
+interface AdminSignupSource {
+  /** null: the account reached the console without a recorded website visit */
+  name: string | null;
+  signups: number;
+  withApp: number;
+  published: number;
+  paid: number;
+}
+
 interface AdminEmailDomain {
   domain: string;
   users: number;

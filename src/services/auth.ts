@@ -13,6 +13,7 @@ import {
 } from '@/services/session';
 import { notifyError } from '@/utils/notify-error';
 import { resolveLoginRedirect } from '@/utils/safe-redirect';
+import { readSignupSource } from '@/utils/signup-source';
 import { clearWorkspace } from './workspace';
 
 export type OAuthProvider = 'google' | 'github';
@@ -72,7 +73,10 @@ export async function login(email: string, password: string) {
 export async function loginWithOAuth(provider: OAuthProvider) {
   try {
     const loginFrom = getSearchParam('loginFrom');
-    const res = await api.getOAuthLoginUrl(provider, loginFrom || undefined);
+    const res = await api.getOAuthLoginUrl(provider, {
+      loginFrom: loginFrom || undefined,
+      signupSource: readSignupSource(),
+    });
     if (!res?.url) {
       throw Error('Failed to start social login');
     }

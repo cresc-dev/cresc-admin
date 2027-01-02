@@ -146,6 +146,8 @@ export const adminKeys = {
       ? (['adminUsers'] as const)
       : (['adminUsers', searchQuery] as const),
   emailDomains: () => ['adminEmailDomains'] as const,
+  signupSources: (groupBy: string, days: string) =>
+    ['adminSignupSources', groupBy, days] as const,
   deletionRecords: (search: string) =>
     ['adminDeletionRecords', search] as const,
   userDetail: (userId: number | null) => ['adminUserDetail', userId] as const,

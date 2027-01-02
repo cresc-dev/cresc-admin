@@ -184,6 +184,14 @@ export default function TopNavigation({
                       ),
                     },
                     {
+                      key: 'admin-signup-sources',
+                      label: (
+                        <Link to={rootRouterPath.adminSignupSources}>
+                          {t('nav.signup_sources')}
+                        </Link>
+                      ),
+                    },
+                    {
                       key: 'admin-email-domains',
                       label: (
                         <Link to={rootRouterPath.adminEmailDomains}>

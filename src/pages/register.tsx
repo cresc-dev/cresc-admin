@@ -14,6 +14,7 @@ import {
   confirmPasswordRule,
   passwordFormatRule,
 } from '@/utils/password-rules';
+import { readSignupSource } from '@/utils/signup-source';
 import { getBrowserTimezone } from '@/utils/timezone';
 import { useTurnstile } from '@/utils/turnstile';
 
@@ -73,6 +74,7 @@ const Register = () => {
         pwd: await md5(values.pwd),
         name: values.name.trim(),
         timezone: getBrowserTimezone(),
+        signupSource: readSignupSource(),
       });
       startRegisteredSession(token);
     } catch (error) {

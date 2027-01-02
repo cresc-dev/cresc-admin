@@ -439,6 +439,7 @@
     "geo_resolver_missing": "This API node has no IP region database loaded; every request it serves is counted as Unknown."
   },
   "app_insights": {
+    "blocked_breakdown_hint": "How many times a device refused an update that cannot run on its installed native package. This is not a failure and is not part of any rate. Updates held back by the server have no system recorded, so they are not counted here; see the Version Health tab for the full count.",
     "view_overview": "Overview",
     "view_versions": "Versions",
     "view_traffic": "Traffic",

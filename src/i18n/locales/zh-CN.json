@@ -439,6 +439,7 @@
     "geo_resolver_missing": "当前服务节点未加载 IP 地区库，它处理的请求都会记为「未知」。"
   },
   "app_insights": {
+    "blocked_breakdown_hint": "热更包无法在已安装的原生包上运行时，设备拒绝安装的次数。这不算失败，也不计入任何比率。由服务端拦截的不会记录系统，所以不在这里，全部次数请看「健康度」页。",
     "view_overview": "概览",
     "view_versions": "版本",
     "view_traffic": "流量",

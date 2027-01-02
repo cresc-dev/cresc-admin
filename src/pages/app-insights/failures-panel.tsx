@@ -72,7 +72,7 @@ const DimensionTable = ({
       title: (
         <HeaderHint
           label={t('version_health.blocked')}
-          hint={t('version_health.blocked_hint')}
+          hint={t('app_insights.blocked_breakdown_hint')}
         />
       ),
       key: 'blocked',

@@ -427,13 +427,6 @@ function buildBreakdownDays(days: number) {
           count: n(40),
         },
         {
-          type: 'blocked_incompatible',
-          hash: HASH_B,
-          name: '3.7.2',
-          os: 'android',
-          count: n(160),
-        },
-        {
           type: 'incompatible_bundle',
           hash: HASH_B,
           name: '3.7.2',
